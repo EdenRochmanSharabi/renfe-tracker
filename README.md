@@ -8,47 +8,47 @@ Charts are generated from the `data` branch and follow the light and dark theme.
 
 ### Long-distance trains trace the high-speed corridors
 
-<sub>1,560,031 train positions, 5-minute samples, 2026-09-19 to 2026-12-12. Source: Renfe GPS feed; lines: OSM high-speed</sub>
+<sub>1,580,355 train positions, 5-minute samples, 2026-09-19 to 2026-12-12. Source: Renfe GPS feed; lines: OSM high-speed</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-dark.png?v=e580f773">
-  <img alt="Long-distance trains trace the high-speed corridors" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-light.png?v=e580f773" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-dark.png?v=ccdfe210">
+  <img alt="Long-distance trains trace the high-speed corridors" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-light.png?v=ccdfe210" width="100%">
 </picture>
 
-### Weekdays peak at 164 trains in service at 18:00; weekends reach 150
+### Weekdays peak at 164 trains in service at 18:00; weekends reach 149
 
 <sub>Mean trains in service per 5-min snapshot, Europe/Madrid hours. Source: Renfe live feed via renfe-tracker stats, 2026-09-20 to 2026-12-12</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-dark.png?v=cc960e0e">
-  <img alt="Weekdays peak at 164 trains in service at 18:00; weekends reach 150" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-light.png?v=cc960e0e" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-dark.png?v=b4774897">
+  <img alt="Weekdays peak at 164 trains in service at 18:00; weekends reach 149" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-light.png?v=b4774897" width="100%">
 </picture>
 
 ### Typical delay is 5 min, but the slowest tenth runs 61+ min late at 23:00
 
-<sub>Delay of positioned trains, GPS samples every 5 min (n=1,553,680), 05:00-23:59 Europe/Madrid. Source: renfe-tracker gps, 2026-09-19 to 2026-12-12</sub>
+<sub>Delay of positioned trains, GPS samples every 5 min (n=1,573,999), 05:00-23:59 Europe/Madrid. Source: renfe-tracker gps, 2026-09-19 to 2026-12-12</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-dark.png?v=d32ecaca">
-  <img alt="Typical delay is 5 min, but the slowest tenth runs 61+ min late at 23:00" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-light.png?v=d32ecaca" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-dark.png?v=d7186840">
+  <img alt="Typical delay is 5 min, but the slowest tenth runs 61+ min late at 23:00" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-light.png?v=d7186840" width="100%">
 </picture>
 
 ### Cercanias: 27% of positions are 5+ min late, led by Madrid and Barcelona
 
-<sub>2,777,151 vehicle positions from 9544 captures, 2026-11-05 to 2026-12-12, coloured by delay (min). Grey: OSM rail network</sub>
+<sub>2,844,660 vehicle positions from 9805 captures, 2026-11-05 to 2026-12-12, coloured by delay (min). Grey: OSM rail network</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-dark.png?v=4a54edfa">
-  <img alt="Cercanias: 27% of positions are 5+ min late, led by Madrid and Barcelona" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-light.png?v=4a54edfa" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-dark.png?v=dd05d1da">
+  <img alt="Cercanias: 27% of positions are 5+ min late, led by Madrid and Barcelona" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-light.png?v=dd05d1da" width="100%">
 </picture>
 
-### Rodalies Catalunya Cercanias trains ran 6.8 min late on average, the most of 4 nuclei
+### Rodalies Catalunya Cercanias trains ran 6.7 min late on average, the most of 4 nuclei
 
-<sub>Mean delay of observed vehicles, 5-min captures, 9544 captures, 2026-11-05 to 2026-12-12. Source: Renfe GTFS-RT</sub>
+<sub>Mean delay of observed vehicles, 5-min captures, 9805 captures, 2026-11-05 to 2026-12-12. Source: Renfe GTFS-RT</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-dark.png?v=d68cdbb8">
-  <img alt="Rodalies Catalunya Cercanias trains ran 6.8 min late on average, the most of 4 nuclei" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-light.png?v=d68cdbb8" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-dark.png?v=640e100b">
+  <img alt="Rodalies Catalunya Cercanias trains ran 6.7 min late on average, the most of 4 nuclei" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-light.png?v=640e100b" width="100%">
 </picture>
 
 ### 28 Oct 2026: long-distance traffic around Urda, 06:00 to 10:00 UTC
