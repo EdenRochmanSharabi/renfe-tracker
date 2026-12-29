@@ -17,7 +17,7 @@ Every actor that runs at the same time as another, what they share, and who owns
 | /api/fleet | every open page (15 s), record-stats | one request | Renfe | Redis |
 | /api/history | every open page, dashboard | one request | Redis | Redis: `visitors:all` when it is empty |
 | /api/analytics | every page load | one request | the visit | Redis |
-| validate-data | GitHub schedule, daily 06:30 | one job | `data` | an issue on failure |
+| validate-data | GitHub schedule, daily 06:30 | one job | `data` | one lasting issue on failure |
 | update-charts | GitHub schedule, daily 07:15 | one job | `data` | `gallery`, `README.md` on `main` |
 | build-db | GitHub schedule, daily 08:15 and Sunday 09:15 | one job | `data`, releases | releases `db-YYYY-MM` |
 | prune-data | GitHub schedule, Sunday 10:15 | one job | `data`, releases | `data`: removes the per-capture folders of verified old days |

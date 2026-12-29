@@ -9,3 +9,11 @@ Dated history: milestones, incidents, decisions. Append, never rewrite.
 - **Decision.** The project follows general-rules: tracking files, one `.venv`, and `design.json` with the layers recorders, api, web and scripts and 300 lines per code file. The four files already over the limit may shrink and never grow.
 - **Found.** Euskotren was not recorded: `record-regional.js` asks for minutes 3, 18, 33 and 48, and on 2026-12-17 every regional capture ran at minutes 4, 9, 14 and so on.
 - **Found.** On a day without data, `ingest.py` ended with success and built nothing, and `build-db` failed later with "Table with name station does not exist".
+
+## 2026-12-29: bugs fixed and deployed
+- **Recording is back.** The owner enabled the cron-job.org jobs; captures arrive on their own since 15:13 UTC.
+- **Redis history.** Over 30 days there were 2153 gaps of 10 minutes and 268 of 5: the gate asked for 5 full minutes. Gate and lock now last 270 s.
+- **Pruned history.** `prune-data` removed `gps/`, `gps-night/` and `stats/` with the per-capture folders, and the charts lost 2026-10-31 to 2026-11-19. It keeps them now, and the 60 original files were restored from the git history (`2d6bfc516` on `data`; undo with `git revert`).
+- **Deaths chart.** Nine of its ten hardcoded years did not match Eurostat; it now reads the stored series.
+- **Also fixed.** Euskotren, `record-stats` answering 200 without saving, days without data in `build-db`, one issue per day for one problem, private analytics cacheable by the CDN, the dashboard refresh, an invented maximum of 0 in the worst routes.
+- **Decision.** The other four historical charts get official sources, or are removed where none exists.

@@ -4,7 +4,7 @@ Map of the code: what each file does, who uses it and where its checks are. Upda
 Layers and limits: `design.json`. Actors and shared state: `PROCESSMAP.md`. Data formats: README of the `data` branch.
 
 ## recorders (`lib/`)
-Each default export is `handler(req, res)`: checks `x-cron-secret`, fetches one source, writes to the `data` branch through the GitHub contents API. All are used by `api/record.js`; check: `scripts/test-dispatcher.mjs`.
+Each default export is `handler(req, res)`: checks `x-cron-secret`, fetches one source, writes to the `data` branch through the GitHub contents API. All are used by `api/record.js`; checks: `scripts/test-dispatcher.mjs`, `scripts/test-recorders.mjs`.
 
 | File | What it saves | Contract |
 | --- | --- | --- |
@@ -18,16 +18,18 @@ Each default export is `handler(req, res)`: checks `x-cron-secret`, fetches one 
 | `record-context.js` | `getWeather` (0.5 degree grid) and `getAlerts` (Renfe alerts, cancellations), one file each per hour | writes: two new files; after: nothing |
 
 ## api (`api/`)
+Checks of `fleet.js`, `history.js` and the dashboard script: `scripts/test-api.mjs`.
+
 | File | What it does | Used by |
 | --- | --- | --- |
 | `record.js` | dispatches `/api/record?src=<name>` to a recorder; `vercel.json` rewrites `/api/record-<name>` to it | cron-job.org |
-| `fleet.js` | proxies the Renfe fleet feed; `recordStats` stores aggregates in Redis every 5 minutes. reads: `stats_lock`, `last_routes_ts`; writes: `delay_stats`, `route_stats`, `dist:all`, `ragg:*`; after: `stats_lock` | `js/data.js`, `record-stats.js` |
+| `fleet.js` | proxies the Renfe fleet feed; `recordStats` stores aggregates in Redis, at least 270 s apart. reads: `stats_lock`, `last_routes_ts`; writes: `delay_stats`, `route_stats`, `dist:all`, `ragg:*`; after: `stats_lock` | `js/data.js`, `record-stats.js` |
 | `routes.js` | proxies the Renfe timetable feed | `js/data.js` |
 | `history.js` | delay history from Redis, or `data/history-snapshot.json` when Redis fails (`fromSnapshot`) | `js/history.js`, `js/app.js`, `dashboard.html` |
 | `analytics.js` | stores one visit. writes: `visits*`, `visitors:*`, `geo:*`, `analytics:*` | `js/app.js` |
 
 ## web (`js/`, pages at the root)
-Plain scripts that share the global `RENFE`; `index.html` loads them in this order. No automated checks.
+Plain scripts that share the global `RENFE`; `index.html` loads them in this order. Check of `narrative.js` and `map.js`: `scripts/test-web.mjs`.
 
 | File | What it does |
 | --- | --- |
@@ -37,7 +39,7 @@ Plain scripts that share the global `RENFE`; `index.html` loads them in this ord
 | `map.js` | `RENFE.Map`: the MapLibre map |
 | `charts.js` | `RENFE.Charts`: the panel charts |
 | `app.js` | polling, filters, panel, details, telemetry |
-| `narrative.js` | charts of the historical section |
+| `narrative.js` | charts of the historical section; the deaths come from `static/eurostat_es.json` of the `data` branch |
 
 Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.html` (daily summary from the `gallery` branch), `accidente.html` (reads `data/accidente.json`).
 
@@ -49,8 +51,13 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `build-history-snapshot.mjs` | builds `data/history-snapshot.json` from the `data` branch | by hand |
 | `build-rail-geometry.js` | builds `data/rail-network.json` from OpenStreetMap | `npm run build:rail` |
 | `test-dispatcher.mjs` | check of `api/record.js` | `ci.yml` |
+| `test-recorders.mjs` | check of the regional and stats recorders | `ci.yml` |
+| `test-api.mjs` | check of the Redis gate, the cache headers and the dashboard refresh | `ci.yml` |
+| `test-web.mjs` | check of the deaths chart and the station names of the map | `ci.yml` |
+| `report-issue.sh` | comments on the open issue with the same title, or creates it | every scheduled workflow |
 | `db/schema.sql` | tables, constraints, views and catalogue of a daily partition | `db/ingest.py` |
 | `db/ingest.py` | `build`: one DuckDB partition per UTC day; `checksums`; `--verify` against the published ones | `build-db.yml`, `prune-data.yml` |
+| `db/test_ingest.py` | check of `ingest.py` exit codes and of `report-issue.sh` | `ci.yml` |
 | `db/federate.py` | `attach`: queries several partitions as one database | `db/test_codd.py`, by hand |
 | `db/test_codd.py` | Codd's rules 0 to 12 over real partitions | `build-db.yml` |
 | `charts/build.py` | builds every chart of `eden.py`, `maps.py`, `safety.py` with `style.py` | `update-charts.yml` |
