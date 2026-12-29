@@ -35,20 +35,20 @@ Charts are generated from the `data` branch and follow the light and dark theme.
 
 ### Cercanias: 25% of positions are 5+ min late, led by Madrid and Barcelona
 
-<sub>2,321,390 vehicle positions from 7483 captures, 2026-11-20 to 2026-12-29 (30 of 40 days have data), coloured by delay (min). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable. Grey: OSM rail network</sub>
+<sub>2,321,811 vehicle positions from 7484 captures, 2026-11-20 to 2026-12-29 (30 of 40 days have data), coloured by delay (min). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable. Grey: OSM rail network</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-dark.png?v=9f01a9c8">
-  <img alt="Cercanias: 25% of positions are 5+ min late, led by Madrid and Barcelona" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-light.png?v=9f01a9c8" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-dark.png?v=4faca9aa">
+  <img alt="Cercanias: 25% of positions are 5+ min late, led by Madrid and Barcelona" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-light.png?v=4faca9aa" width="100%">
 </picture>
 
 ### Madrid Cercanias trains ran 5.2 min late on average, the most of 4 nuclei
 
-<sub>Mean delay of observed vehicles, 5-min captures, 7483 captures, 2026-11-20 to 2026-12-29 (30 of 40 days have data). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable</sub>
+<sub>Mean delay of observed vehicles, 5-min captures, 7484 captures, 2026-11-20 to 2026-12-29 (30 of 40 days have data). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-dark.png?v=ccea7627">
-  <img alt="Madrid Cercanias trains ran 5.2 min late on average, the most of 4 nuclei" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-light.png?v=ccea7627" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-dark.png?v=ad403feb">
+  <img alt="Madrid Cercanias trains ran 5.2 min late on average, the most of 4 nuclei" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-light.png?v=ad403feb" width="100%">
 </picture>
 
 ### 28 Oct 2026: long-distance traffic around Urda, 06:00 to 10:00 UTC
@@ -87,11 +87,11 @@ Charts are generated from the `data` branch and follow the light and dark theme.
 <sub>Spain, Eurostat tran_sf_railac / tran_sf_railvi / rail_tf_trainmv, 2006-2024</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety1b-victims-dark.png?v=81c9e2b7">
-  <img alt="Rail deaths per million train-km: 0.08 in 2024 (18 killed, 3 seriously injured)" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety1b-victims-light.png?v=81c9e2b7" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety1b-victims-dark.png?v=b38fae55">
+  <img alt="Rail deaths per million train-km: 0.08 in 2024 (18 killed, 3 seriously injured)" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety1b-victims-light.png?v=b38fae55" width="100%">
 </picture>
 
-<sub>Significant accident (ERA/Eurostat): at least one moving rail vehicle, with a death, serious injury or damage of EUR 150k+ or serious traffic disruption. Victims are people killed or seriously injured in such accidents (suicides excluded). Rates divide by total train-km (freight + passenger). The 2013 peak is the Angrois derailment (Eurostat: 105 killed). Series ends 2024: Adamuz and Urda (2026) are not in it.</sub>
+<sub>Significant accident (ERA/Eurostat): at least one moving rail vehicle, with a death, serious injury or damage of EUR 150k+ or serious traffic disruption. Victims are people killed or seriously injured in such accidents (suicides excluded). Rates divide by total train-km (freight + passenger). The 2013 peak is the year of the Angrois derailment (Eurostat: 105 killed in the whole year). Series ends 2024: Adamuz and Urda (2026) are not in it.</sub>
 
 ### Spain: 1785 people died on the roads in 2024, 18 in rail accidents
 
@@ -126,13 +126,13 @@ Charts are generated from the `data` branch and follow the light and dark theme.
 
 <sub>Road counts deaths within 24 h on interurban roads only (DGT, provisional); Eurostat's 30-day all-roads figures are higher, so the two are not comparable. 2025 is derived from the DGT's stated difference. Rail bars are press figures for two accidents (Urda still provisional, earlier reports said 64); they exclude other 2026 rail deaths not yet published (level crossings, people hit by trains). Road and rail counts are not like for like, and the road period ends 30 Sep.</sub>
 
-### Urda 2026 is the second deadliest rail accident in the seed list, after Angrois 2013
+### Urda 2026 is the second deadliest rail accident investigated in Spain since 2006, after Angrois 2013
 
-<sub>Spain, 33 listed accidents since 2007 (Wikidata + Wikipedia seed, incomplete); hollow dots = 0 deaths</sub>
+<sub>The 15 investigations with 2 or more deaths, of 358 in ERAIL for Spain, 2006-2026; left out: 161 with one death, 182 with none</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety2-seed-timeline-dark.png?v=905aafee">
-  <img alt="Urda 2026 is the second deadliest rail accident in the seed list, after Angrois 2013" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety2-seed-timeline-light.png?v=905aafee" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety2-seed-timeline-dark.png?v=a013d150">
+  <img alt="Urda 2026 is the second deadliest rail accident investigated in Spain since 2006, after Angrois 2013" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety2-seed-timeline-light.png?v=a013d150" width="100%">
 </picture>
 
-<sub>Casualty figures are UNVERIFIED and differ between sources; Urda (28 Oct 2026) is plotted as 74 (seed value); press counts differ and were provisional (68 on 28 Oct per the regional government). The list is biased to media-covered events and is not a census (Eurostat counts ~50-100 significant accidents per year).</sub>
+<sub>Source: ERAIL, European Union Agency for Railways. It lists what was INVESTIGATED, not every accident, and that changed (57 investigations for 2008, 3 for 2026): the chart does not show whether accidents rose or fell. Deaths are those of the investigation file and include people hit while crossing the tracks and at level crossings. Still under investigation, so provisional: Adamuz 2026, Urda 2026. Other charts here use press figures for 2026, which can differ.</sub>
