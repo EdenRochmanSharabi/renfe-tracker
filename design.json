@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "file_lines": 300,
+ "layers": [
+  {
+   "name": "recorders",
+   "purpose": "one module per live source: fetch it, normalise it and save it to the data branch",
+   "paths": [
+    "lib/"
+   ]
+  },
+  {
+   "name": "api",
+   "purpose": "the HTTP entry points Vercel serves",
+   "paths": [
+    "api/"
+   ]
+  },
+  {
+   "name": "web",
+   "purpose": "the browser code of the site, which reads the API and the published data",
+   "paths": [
+    "js/"
+   ]
+  },
+  {
+   "name": "scripts",
+   "purpose": "offline tools run by hand or by the workflows: validation, database, charts, geometry",
+   "paths": [
+    "scripts/"
+   ]
+  }
+ ],
+ "roots": [
+  "."
+ ],
+ "capabilities": [
+  {
+   "use": "duckdb",
+   "layers": [
+    "scripts"
+   ]
+  },
+  {
+   "use": "matplotlib",
+   "layers": [
+    "scripts"
+   ]
+  },
+  {
+   "use": "@upstash/redis",
+   "layers": [
+    "api"
+   ]
+  }
+ ],
+ "exempt": [],
+ "ceilings": [
+  {
+   "path": "js/app.js",
+   "lines": 565
+  },
+  {
+   "path": "js/map.js",
+   "lines": 1057
+  },
+  {
+   "path": "js/stations.js",
+   "lines": 1592
+  },
+  {
+   "path": "scripts/build-rail-geometry.js",
+   "lines": 965
+  }
+ ],
+ "declined": null,
+ "decisions": []
+}

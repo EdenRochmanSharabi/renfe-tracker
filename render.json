@@ -1,0 +1,8 @@
+{
+  "files": ["state.md"],
+  "blocks": {
+    "last_capture": {"command": "gh api 'repos/{owner}/{repo}/commits?sha=data&per_page=30' --jq '[.[] | select(.commit.message | startswith(\"prune\") | not)][0] | .commit.committer.date + \" \" + .commit.message'"},
+    "workflows": {"command": "gh run list --limit 60 --json workflowName,conclusion,createdAt --jq 'group_by(.workflowName) | map(max_by(.createdAt)) | .[] | .workflowName + \": \" + .conclusion + \" \" + .createdAt'"},
+    "dispatcher": {"command": "node scripts/test-dispatcher.mjs"}
+  }
+}
