@@ -127,14 +127,14 @@
       data: yearlyData(series, {
         "Espana": {
           label: "España (€/km de línea)",
-          backgroundColor: "rgba(239, 68, 68, 0.7)",
-          borderColor: CRIT,
+          backgroundColor: "rgba(56, 189, 248, 0.6)",
+          borderColor: ACCENT,
           borderWidth: 1,
         },
         "Media UE-27": {
           label: "Media UE-27 (€/km de línea)",
-          backgroundColor: "rgba(56, 189, 248, 0.3)",
-          borderColor: ACCENT,
+          backgroundColor: "rgba(123, 139, 168, 0.5)",
+          borderColor: TEXT2,
           borderWidth: 1,
         },
       }),
