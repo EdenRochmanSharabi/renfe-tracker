@@ -5,3 +5,4 @@ node_modules
 data/rail-spain.geojson
 __pycache__/
 .venv/
+data/erail/
