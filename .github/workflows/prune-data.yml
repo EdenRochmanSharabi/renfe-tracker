@@ -47,16 +47,19 @@ jobs:
             zstd -d -q --rm "pub/$D.duckdb.zst"
             P=(/static/renfe_estaciones.csv "/gps/$D.json" "/gps-night/$D.json" "/stats/$D.json"); for k in extra cercanias regional env schedule weather alerts; do P+=("/$k/$D/"); done
             git -C data sparse-checkout set --no-cone "${P[@]}"
-            python3 main/scripts/db/ingest.py data rebuilt --verify pub || { echo "$D: rebuild differs from the published partition, kept"; echo "FAILED=$D" >> "$GITHUB_ENV"; continue; }
+            python3 main/scripts/db/ingest.py data rebuilt --verify pub || { echo "$D: rebuild differs from the published partition, kept"; FAILED="${FAILED:+$FAILED }$D"; echo "FAILED=$FAILED" >> "$GITHUB_ENV"; continue; }
             if [ "$DRY" = true ]; then echo "$D: verified, would remove"; continue; fi
             for k in extra cercanias regional env schedule weather alerts; do git -C data rm -r -q --ignore-unmatch "$k/$D"; done
-            for k in gps gps-night stats; do git -C data rm -q --ignore-unmatch "$k/$D.json"; done
             git -C data commit -q -m "prune $D: raw JSON verified against its published partition (db-${D:0:7})"
-            for i in 1 2 3 4 5; do git -C data push -q origin HEAD:data && break; git -C data pull -q --rebase origin data; done
-            echo "$D: removed"
+            PUSHED=; for i in 1 2 3 4 5; do git -C data push -q origin HEAD:data && PUSHED=1 && break; git -C data pull -q --rebase origin data || break; done
+            [ -n "$PUSHED" ] || { echo "$D: push failed, nothing removed"; echo "UNPUSHED=$D" >> "$GITHUB_ENV"; exit 1; }
+            echo "$D: per-capture folders removed"
           done
-      - name: Report a day that did not match in its issue
-        if: env.FAILED != ''
+      - name: Report the days that did not match in their issue
+        if: ${{ !cancelled() && env.FAILED != '' }}
         run: |
-          echo "$FAILED is older than the retention window, but its rebuild did not match its published partition, so its JSON was kept." |
+          echo "Older than the retention window, but the rebuild did not match the published partition, so the JSON was kept: $FAILED." |
             bash main/scripts/report-issue.sh "prune skipped a day (mismatch with its partition)"
+      - name: Report the failed prune in its issue
+        if: failure()
+        run: echo "The prune stopped before the end${UNPUSHED:+, the removal of $UNPUSHED could not be pushed}." | bash main/scripts/report-issue.sh "prune failed"
