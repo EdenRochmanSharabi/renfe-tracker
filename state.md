@@ -37,6 +37,6 @@ dispatcher ok
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-1. The owner wants a wider platform of Spanish public data with rail as one section: a study of the sources of the State and of the regions is under way; then choose the first new section, the name and where its data lives.
+1. A database of the public data of every Spanish administration, hosted in a cloud, in its own project; rail becomes one section later. Proposed: first an index of datos.gob.es (at least 117,600 datasets), Parquet on Cloudflare R2. The owner decides the cloud, the separate project and the name.
 2. On 2026-12-31, check the validation and the partition of 2026-12-30, the first complete day.
 3. After a week, compare the computed Cercanias delay with the levels before the outage.

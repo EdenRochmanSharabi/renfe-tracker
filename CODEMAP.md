@@ -40,7 +40,7 @@ Plain scripts that share the global `RENFE`; `index.html` loads them in this ord
 | `map.js` | `RENFE.Map`: the MapLibre map |
 | `charts.js` | `RENFE.Charts`: the panel charts |
 | `app.js` | polling, filters, panel, details, telemetry |
-| `narrative.js` | charts of the historical section, drawn from `data/narrative.json` (official series, a source per value); the deaths come from `static/eurostat_es.json` of the `data` branch |
+| `narrative.js` | charts of the section "El ferrocarril español en datos": `yearlyData` aligns the series, one `draw*` function per chart, from `data/narrative.json` (official series, a source per value); the deaths come from `static/eurostat_es.json` of the `data` branch |
 
 Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.html` (daily summary from the `gallery` branch), `accidente.html` (reads `data/accidente.json`).
 
