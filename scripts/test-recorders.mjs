@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 process.env.CRON_SECRET = "test-secret";
 const { default: handler } = await import("../api/record.js");
+const { roadsNearRail } = await import("../lib/road-incidents.js");
 
 const CRON_STEP_MINUTES = 5;
 const MINUTES_PER_HOUR = 60;
@@ -188,11 +189,8 @@ await call("extra");
 assert.deepEqual(written()[0].tr, [[...row, "4"], [...row, null]]);
 assert.equal(written()[0].np, null, "a feed without the unpositioned list is not a zero");
 
-const { segments } = JSON.parse(readFileSync(new URL("../data/rail-network.json", import.meta.url)));
-const edges = Object.values(segments).flatMap((line) => line.slice(1).map((b, i) => [line[i], b]));
-const length = ([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const [from, to] = edges.reduce((x, y) => (length(y) > length(x) ? y : x));
-const nearLon = (from[0] + to[0]) / 2, nearLat = (from[1] + to[1]) / 2;
+const TORRELAVEGA_FEVE = [-3.99516, 43.400066];
+const [nearLon, nearLat] = TORRELAVEGA_FEVE;
 const SEA_LON = 2, SEA_LAT = 38, KM = 7.5, COORD_SCALE = 1e5;
 const START = "2026-12-29T10:00:00.000+01:00", UPDATED = "2026-12-29T10:05:00.000+01:00";
 const record = (id, lon, lat) => `<a:situationRecord xsi:type="a:VehicleObstruction" id="${id}" version="1">
@@ -215,6 +213,17 @@ assert.deepEqual(await env(`<z:payload>${far}${near}</z:payload>`),
   { ...others, dgt: [roadRow("1", nearLon, nearLat), roadRow("2", SEA_LON, SEA_LAT)], error: undefined });
 assert.deepEqual(await env(`<z:payload>${far}</z:payload>`), { ...others, dgt: [], error: undefined });
 assert.deepEqual(await env(`<z:payload>${near}`), { ...others, dgt: undefined, error: "dgt: not a complete DATEX II file" });
+
+const METRES_PER_DEGREE = 111320, ERROR_M = 10, INSIDE_M = 209, OUTSIDE_M = 211;
+const LINE_END = 2, MIDWAY = 1.5;
+const eastward = { units_per_degree: 1, error_m: ERROR_M, lines: [[0, 0, 1, 0, 1, 0]] };
+const isKept = (lon, lat) => roadsNearRail(`<z:payload>${situation("s", record("1", lon, lat))}</z:payload>`, eastward).length > 0;
+assert.ok(isKept(MIDWAY, INSIDE_M / METRES_PER_DEGREE), "kept within 200 m plus the error of the lines");
+assert.ok(!isKept(MIDWAY, OUTSIDE_M / METRES_PER_DEGREE));
+assert.ok(isKept(LINE_END + INSIDE_M / METRES_PER_DEGREE, 0), "the steps of a line add up");
+assert.ok(!isKept(LINE_END + OUTSIDE_M / METRES_PER_DEGREE, 0));
+const railLines = JSON.parse(readFileSync(new URL("../data/rail-lines.json", import.meta.url)));
+for (const key of ["source", "licence", "osm_date"]) assert.ok(railLines[key], `rail-lines.json carries its ${key}`);
 
 delete process.env.GH_TOKEN;
 const noToken = await call("stats");

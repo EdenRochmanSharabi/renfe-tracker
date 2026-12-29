@@ -6,7 +6,8 @@
   "description": "Mapa en tiempo real de trenes AVE/Largo Recorrido con geometría ferroviaria real de OpenStreetMap",
   "scripts": {
     "build:rail": "node --max-old-space-size=8192 scripts/build-rail-geometry.js",
-    "build:rail:refresh": "node --max-old-space-size=8192 scripts/build-rail-geometry.js --refresh"
+    "build:rail:refresh": "node --max-old-space-size=8192 scripts/build-rail-geometry.js --refresh",
+    "build:rail-lines": "node scripts/build-rail-lines.mjs"
   },
   "engines": {
     "node": ">=18"
