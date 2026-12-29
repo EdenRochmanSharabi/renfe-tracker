@@ -1,11 +1,11 @@
 """Build one DuckDB partition per UTC day from a checkout of the data branch (conventions in schema.sql).
 usage: ingest.py DATA_DIR OUT_DIR [--days N] [--parquet DIR] [--verify DIR]
   OUT_DIR/YYYY-MM-DD.duckdb per day present in DATA_DIR. --verify compares the checksums of each rebuilt day with
-  DIR/YYYY-MM-DD.duckdb (stored and recomputed) and exits 1 on any difference. --parquet exports each day (ZSTD).
+  DIR/YYYY-MM-DD.duckdb (stored and recomputed) and exits 1 on any difference or on raw data missing in keys.json. --parquet exports each day (ZSTD).
 Idempotent: every table has a natural key and rows go in with INSERT OR IGNORE, so re-running over the same files adds
 nothing. A staged row that breaks a constraint of its table goes to `rejected`; the constraints are read from the
 catalog (duckdb_constraints), not repeated here. Set-based: each file set is read once with read_text and unnested in SQL."""
-import argparse, glob, os, re, sys, time
+import argparse, glob, json, os, re, sys, time
 import duckdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,15 +16,17 @@ TS = "(regexp_extract(path, '\\d{4}-\\d{2}-\\d{2}') || ' ' || regexp_extract(pat
 HM = "(regexp_extract(path, '\\d{4}-\\d{2}-\\d{2}') || ' ' || replace(hm, '-', ':'))::TIMESTAMP"
 MAD = "timezone('Europe/Madrid', try_cast({} AS TIMESTAMP))::TIMESTAMP"   # Europe/Madrid local text -> UTC
 EPOCH = "to_timestamp(try_cast({} AS BIGINT))::TIMESTAMP"
+ISO = "try_cast({} AS TIMESTAMPTZ)::TIMESTAMP"
+CONTENT = "md5_number_lower(to_json({})::VARCHAR)"
 DEG = "(try_cast({} AS INTEGER) / 100000.0)::DECIMAL(8,5)"                # lat*1e5 integer -> degrees
 F = "j->>'f'"                                                             # feed timestamp field
 BLOCK = int(os.environ.get("DB_BLOCK_SIZE", 16384))                       # small blocks: 33 tables, most of them tiny
-WVARS = {"weather_point": ["temperature_2m", "precipitation", "wind_speed_10m", "wind_gusts_10m", "visibility", "weather_code"],
-         "weather_grid": ["temperature_2m", "precipitation", "snowfall", "wind_speed_10m", "wind_gusts_10m", "visibility", "weather_code",
-                          "cloud_cover", "pressure_msl", "relative_humidity_2m", "soil_moisture_0_to_1cm"]}
+with open(f"{HERE}/keys.json") as f: KEYS = json.load(f)                  # {source: {key: names of the fields of its rows, or null}}
+WVARS = {"weather_point": KEYS["extra"]["w"], "weather_grid": [v for v in KEYS["weather"]["w"] if v != "is_day"]}
 wcols = lambda t: ", ".join(f"w[list_position(v, '{c}')] AS {c}" for c in WVARS[t])
 ROWS = "SELECT path, {ts} AS ts, unnest(json_transform(j->'{key}', '[[\"VARCHAR\"]]')) AS r FROM j"          # one row per list element
 SEQ = "SELECT path, {ts} AS ts, unnest(l) AS r, generate_subscripts(l, 1) AS i FROM (SELECT path, json_transform(j->'{key}', '[[\"VARCHAR\"]]') AS l FROM j)"
+REGIONAL_ALERTS = ["mb_al", "et_al", "fgc_al"]
 errors = []
 
 def load(con, table, select):
@@ -59,6 +61,18 @@ def read(con, root, kind, day, files):
     con.execute("INSERT OR IGNORE INTO rejected SELECT path, 'source', 'invalid JSON', left(content, 200) FROM raw WHERE path LIKE '%.json' AND NOT json_valid(content)")
     con.execute("CREATE OR REPLACE TEMP TABLE j AS SELECT path, content::JSON AS j FROM raw WHERE json_valid(content)")
 
+def check_keys(con, kind, day, verifying):
+    """Report the keys and row fields that KEYS does not list, so no loader reads them: a mismatch when verifying, else a warning."""
+    found = con.execute("""SELECT k, max(list_max([json_array_length(e) for e in json_transform(j->k, '["JSON"]')])), count(*)
+        FROM (SELECT j, unnest(json_keys(j)) AS k FROM j) GROUP BY k ORDER BY k""").fetchall()
+    print(f"{time.strftime('%H:%M:%S')} [devlog] ingest.check_keys.found kind={kind} day={day} keys={len(found)}", file=sys.stderr)
+    for key, width, n in found:
+        fields = len(KEYS[kind].get(key) or [])
+        if key in KEYS[kind] and (width or 0) <= fields: continue
+        what = f"rows of {width} fields, {fields} known" if key in KEYS[kind] else "unknown key"
+        print(f"{'MISMATCH' if verifying else '::warning::'} {day} {kind}.{key}: {what}, in {n} captures, not loaded", file=sys.stderr)
+        if verifying: errors.append(f"verify {day} {kind}.{key}")
+
 def capture(con, table, extra=""):
     load(con, table, f"SELECT path, {TS} AS ts, path AS source_path{extra} FROM j")
 
@@ -76,13 +90,27 @@ def extra(con):
               json_transform(j->'w', '[["DOUBLE"]]') AS ws, json_transform(j->'wv', '["VARCHAR"]') AS v FROM j WHERE json_exists(j, '$.w')))""")
 
 def cercanias(con):
-    capture(con, "cap_cercanias", f", {EPOCH.format(F)} AS feed_ts")
+    capture(con, "cap_cercanias", f", {EPOCH.format(F)} AS feed_ts, json_array_length(j->'al') AS n_alerts")
     rows = ROWS.format(ts=TS, key="v")
     dim(con, "cercanias_vehicle", "code, line", f"SELECT nullif(r[1], '') AS code, nullif(r[2], '') AS line FROM ({rows})")
     load(con, "cercanias_position", f"""SELECT path, ts, d.id AS vehicle, {DEG.format('r[3]')} AS lat, {DEG.format('r[4]')} AS lon, try_cast(r[5] AS SMALLINT) AS status,
         nullif(r[6], '') AS stop_id, ((try_cast(r[7] AS INTEGER) + 43200) % 86400 + 86400) % 86400 - 43200 AS delay_s,
         nullif(r[8], '') AS trip_id, {EPOCH.format('r[9]')} AS arrival_ts, nullif(r[10], '') AS arrival_stop_id, nullif(r[11], '') AS platform, {EPOCH.format('r[12]')} AS pos_ts
         FROM ({rows}) LEFT JOIN cercanias_vehicle d ON d.code = nullif(r[1], '') AND d.line = nullif(r[2], '')""")  # positive modulo undoes the wrap
+    cercanias_alerts(con)
+
+def cercanias_alerts(con):
+    ids = f"""SELECT path, {TS} AS ts, nullif(unnest(json_transform(j->'al', '["VARCHAR"]')), '') AS code FROM j"""
+    listed = "list_sort(list_distinct(json_transform({}, '[\"VARCHAR\"]')))"
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE recent AS SELECT *, {CONTENT.format('(r[:4], routes, stops)')} AS version
+        FROM (SELECT *, {listed.format('r[5]')} AS routes, {listed.format('r[6]')} AS stops FROM ({ROWS.format(ts=TS, key='an')}))""")
+    dim(con, "cercanias_alert", "code", f"SELECT code FROM ({ids}) UNION ALL SELECT nullif(r[1], '') FROM recent")
+    load(con, "cercanias_alert_seen", f"SELECT x.path, x.ts, d.id AS alert FROM ({ids}) x LEFT JOIN cercanias_alert d ON d.code = x.code")
+    load(con, "cercanias_alert_version", f"""SELECT min(path) AS path, version, d.id AS alert, {EPOCH.format('r[2]')} AS start_ts, {EPOCH.format('r[3]')} AS end_ts, nullif(r[4], '') AS text
+        FROM recent LEFT JOIN cercanias_alert d ON d.code = nullif(r[1], '') GROUP BY ALL""")
+    load(con, "cercanias_alert_recent", "SELECT path, ts, version FROM recent")
+    for table, column, values in (("cercanias_alert_route", "route_id", "routes"), ("cercanias_alert_stop", "stop_id", "stops")):
+        load(con, table, f"SELECT min(path) AS path, version, {column} FROM (SELECT path, version, unnest({values}) AS {column} FROM recent) GROUP BY ALL")
 
 def regional(con):
     capture(con, "cap_regional")
@@ -92,10 +120,12 @@ def regional(con):
     load(con, "regional_pb", f"""SELECT path, {TS} AS ts, feed, from_base64(b) AS gz FROM (
         SELECT path, 'mb_vp' AS feed, j->'mb'->>'vp' AS b FROM j WHERE json_exists(j, '$.mb.vp')
         UNION ALL SELECT path, 'mb_tu', j->'mb'->>'tu' FROM j WHERE json_exists(j, '$.mb.tu')
-        UNION ALL SELECT path, 'et_tu', j->>'et' FROM j WHERE json_exists(j, '$.et'))""")
+        UNION ALL SELECT path, 'et_tu', j->>'et' FROM j WHERE json_exists(j, '$.et')
+        UNION ALL SELECT path, k, j->>k FROM (SELECT path, j, unnest({REGIONAL_ALERTS}) AS k FROM j) WHERE j->>k IS NOT NULL)""")
 
 def env(con):
-    capture(con, "cap_env")
+    capture(con, "cap_env", ", json_array_length(j->'dgt') AS n_road_incidents")
+    road_incidents(con)
     load(con, "aemet_warning", f"SELECT path, ts, nullif(r[5], '') AS cap_file, nullif(r[1], '') AS level, nullif(r[2], '') AS phenomenon, nullif(r[3], '') AS zone, nullif(r[4], '') AS validity FROM ({ROWS.format(ts=TS, key='aemet')})")
     load(con, "earthquake", f"""SELECT path, ts, nullif(r[1], '') AS evid, try_cast(r[2] AS DOUBLE) AS magnitude, nullif(r[3], '') AS place, try_cast(r[4] AS DECIMAL(8,5)) AS lat,
         try_cast(r[5] AS DECIMAL(8,5)) AS lon, try_strptime(r[6], '%d/%m/%Y %H:%M:%S') AS origin_ts FROM ({ROWS.format(ts=TS, key='ign')})""")
@@ -107,6 +137,14 @@ def env(con):
         try_cast(e->>'lastUpdate' AS TIMESTAMP) AS last_update FROM (SELECT path, unnest(json_transform(j->'ems', '["JSON"]')) AS e FROM j)""")
     load(con, "ems_country", f"""SELECT path, {TS} AS ts, e->>'code' AS code, unnest(json_transform(e->'countries', '["VARCHAR"]')) AS country
         FROM (SELECT path, unnest(json_transform(j->'ems', '["JSON"]')) AS e FROM j)""")
+
+def road_incidents(con):
+    con.execute(f"CREATE OR REPLACE TEMP TABLE road AS SELECT *, {CONTENT.format('r')} AS version FROM (SELECT path, ts, [nullif(x, '') for x in r[:12]] AS r FROM ({ROWS.format(ts=TS, key='dgt')}))")
+    load(con, "road_incident_version", f"""SELECT min(path) AS path, version, r[1] AS situation_id, r[2] AS record_id, {ISO.format('r[3]')} AS updated_ts, {ISO.format('r[4]')} AS start_ts,
+        {ISO.format('r[5]')} AS end_ts, r[6] AS type, r[7] AS cause, r[8] AS detail, r[9] AS severity, r[10] AS road, r[11] AS place FROM road GROUP BY ALL""")
+    load(con, "road_incident", "SELECT path, ts, version FROM road")
+    load(con, "road_incident_point", f"""SELECT min(path) AS path, version, i AS seq, {DEG.format('p[1]')} AS lat, {DEG.format('p[2]')} AS lon, try_cast(p[3] AS DOUBLE) AS km
+        FROM (SELECT path, version, unnest(ps) AS p, generate_subscripts(ps, 1) AS i FROM (SELECT path, version, json_transform(r[12], '[["VARCHAR"]]') AS ps FROM road)) GROUP BY ALL""")
 
 def schedule(con):
     capture(con, "cap_schedule", f", {MAD.format(F)} AS feed_ts")
@@ -174,13 +212,12 @@ def checksums(con):
     return {t: digest(con, t, cols) for t, cols in layout(con).items()}
 
 def as_published(table, added):
-    """Rows of a rebuilt table without the mentions of the (table, column) pairs in `added`, which the published partition lacks."""
-    known = "FROM duckdb_columns() WHERE database_name = 'pub'"
-    if table == "meta_table": return f"(FROM meta_table WHERE table_name IN (SELECT table_name {known}))"
-    if table == "meta_column": return f"(FROM meta_column WHERE (table_name, column_name) IN (SELECT (table_name, column_name) {known}))"
+    """Rows of a rebuilt table without the (table, column) pairs in `added`, which the published partition lacks; the catalog keeps the published wording."""
+    if table == "meta_table": return "(FROM pub.meta_table WHERE table_name IN (SELECT table_name FROM meta_table))"
+    if table == "meta_column": return "(FROM pub.meta_column WHERE (table_name, column_name) IN (SELECT (table_name, column_name) FROM meta_column))"
     if table != "rejected": return table
     raw = "raw"
-    for t, c in added: raw = f"CASE WHEN table_name = '{t}' THEN replace({raw}, ',\"{c}\":null', '') ELSE {raw} END"
+    for t, c in added: raw = f"replace({raw}, CASE WHEN table_name = '{t}' THEN ',\"{c}\":null' ELSE '' END, '')"
     return f"(SELECT * REPLACE ({raw} AS raw) FROM rejected)"
 
 def verify(con, day, published):
@@ -200,7 +237,7 @@ def verify(con, day, published):
             errors.append(f"verify {day} {t}"); print(f"MISMATCH {day} {t}: rebuilt {mine} published {stored.get(t)} recomputed {recomputed[t]}", file=sys.stderr)
     print(f"{day} verify: {len(new)} tables compared")
 
-def build(root, day, out, csv):
+def build(root, day, out, csv, verifying):
     con = duckdb.connect(); con.execute("SET TimeZone = 'UTC'")
     con.execute(f"ATTACH '{out}' AS part (BLOCK_SIZE {BLOCK})"); con.execute("USE part")
     con.execute(open(f"{HERE}/schema.sql").read())
@@ -212,7 +249,7 @@ def build(root, day, out, csv):
     for kind in PER_CAPTURE + DAILY:
         files = sorted(glob.glob(f"{root}/{kind}/{day}/*.json" if kind in PER_CAPTURE else f"{root}/{kind}/{day}.json"))
         if files:
-            read(con, root, kind, day, files); run(con, f"{kind}/{day}", INGEST[kind])
+            read(con, root, kind, day, files); check_keys(con, kind, day, verifying); run(con, f"{kind}/{day}", INGEST[kind])
     con.execute("DELETE FROM checksum")
     con.executemany("INSERT INTO checksum VALUES (?, ?, ?)", [(t, n, h) for t, (n, h) in checksums(con).items()])
     return con
@@ -228,7 +265,7 @@ def main():
     if not days: sys.exit(f"no recorded day to build in {root}")
     for day in days[-a.days:] if a.days else days:
         t = time.time(); out = f"{a.out_dir}/{day}.duckdb"
-        con = build(root, day, out, csv)
+        con = build(root, day, out, csv, bool(a.verify))
         for tb, (n, _) in checksums(con).items(): print(f"{day} {tb:20} {n:>10}")
         for tb, why, n in con.execute("SELECT table_name, reason, count(*) FROM rejected GROUP BY ALL ORDER BY 3 DESC LIMIT 12").fetchall(): print(f"{day} rejected {tb}: {why} x{n}")
         if a.parquet: con.execute(f"EXPORT DATABASE '{a.parquet}/{day}' (FORMAT PARQUET, COMPRESSION ZSTD)")

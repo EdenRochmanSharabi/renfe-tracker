@@ -1,0 +1,66 @@
+{
+  "extra": {
+    "f": null,
+    "np": null,
+    "tr": ["train", "lat", "lon", "delay_min", "prev_station", "next_station", "next_arrival", "pos_ts", "stock", "product", "feed_p"],
+    "v": ["vehicle_id", "status", "stop_id"],
+    "u": ["trip_id", "delay_s", "stop_id", "arrival_ts"],
+    "wp": ["name", "lat", "lon"],
+    "wv": null,
+    "w": ["temperature_2m", "precipitation", "wind_speed_10m", "wind_gusts_10m", "visibility", "weather_code"]
+  },
+  "cercanias": {
+    "f": null,
+    "v": ["vehicle", "line", "lat", "lon", "status", "stop_id", "delay_s", "trip_id", "arrival_ts", "arrival_stop_id", "platform", "pos_ts"],
+    "al": null,
+    "an": ["alert_id", "start_ts", "end_ts", "text", "routes", "stops"]
+  },
+  "regional": {
+    "mb": null,
+    "et": null,
+    "fgc": ["unit", "line", "lat", "lon", "direction", "origin", "destination", "on_time", "occupancy"],
+    "mb_al": null,
+    "et_al": null,
+    "fgc_al": null
+  },
+  "env": {
+    "aemet": ["level", "phenomenon", "zone", "validity", "cap_file"],
+    "ign": ["evid", "magnitude", "place", "lat", "lon", "origin_ts"],
+    "kp": null,
+    "ems": null,
+    "dgt": ["situation_id", "record_id", "updated_ts", "start_ts", "end_ts", "type", "cause", "detail", "severity", "road", "place", "points"]
+  },
+  "schedule": {
+    "f": null,
+    "tr": ["train", "stops"]
+  },
+  "weather": {
+    "t": null,
+    "g": ["lat", "lon"],
+    "v": null,
+    "w": ["temperature_2m", "precipitation", "snowfall", "wind_speed_10m", "wind_gusts_10m", "visibility", "weather_code", "cloud_cover", "pressure_msl", "relative_humidity_2m", "soil_moisture_0_to_1cm", "is_day"]
+  },
+  "alerts": {
+    "ts": null,
+    "a": ["alert_id", "start_ts", "end_ts", "n_entities", "text", "routes"],
+    "c": null,
+    "cl": null,
+    "stale": null
+  },
+  "gps": {
+    "o": null,
+    "p": null,
+    "r": ["origin", "destination"],
+    "s": null
+  },
+  "gps-night": {
+    "o": null,
+    "p": null,
+    "r": ["origin", "destination"],
+    "s": null
+  },
+  "stats": {
+    "snapshots": null,
+    "routes": null
+  }
+}

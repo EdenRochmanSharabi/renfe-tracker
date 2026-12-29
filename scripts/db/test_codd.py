@@ -18,7 +18,7 @@ from ingest import checksums
 
 con = None
 q = lambda s, *p: con.execute(s, *p).fetchall()
-ROOTS = ("source", "station", "train", "cercanias_vehicle", "checksum", "meta_table")  # tables with nothing to reference
+ROOTS = ("source", "station", "train", "cercanias_vehicle", "cercanias_alert", "road_incident_version", "checksum", "meta_table")  # tables with nothing to reference
 NESTED = ("LIST", "STRUCT", "MAP", "JSON", "UNION", "ARRAY")
 FED = "memory.main.v_ld_position"
 

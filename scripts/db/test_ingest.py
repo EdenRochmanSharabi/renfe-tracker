@@ -27,7 +27,11 @@ TIMETABLE = ["stop_times.txt", "trips.txt"]
 VEHICLE = ["23553", "C1", 3747990, -593995, 0, "50703", None, "3062M23553C1", ARRIVAL, "50704", "6", CAPTURED]
 TRAIN = ["00001", 4040000, -369000, 5, "60000", "", "", CAPTURED, "", 0, "4"]
 ALERT = ["A1", None, None, 3, "text", ["10T1", "10T2", "10T1"]]
-ADDED = {"cercanias_position": ["trip_id", "arrival_ts", "arrival_stop_id", "platform", "pos_ts"], "ld_position": ["feed_p"]}
+RECENT = ["AVISO_1", CAPTURED, None, "late", ["10T2", "10T1"], ["50703"]]
+ROAD = ["S1", "R1", "2026-12-30T05:40:00.000+01:00", "2026-12-30T05:30:00.000+01:00", None, "VehicleObstruction", "obstruction", "brokenDownVehicle", None, "N-400", None,
+        [[3999445, -360549, 37.3], [3999373, -360750, None]]]
+ADDED = {"cercanias_position": ["trip_id", "arrival_ts", "arrival_stop_id", "platform", "pos_ts"], "ld_position": ["feed_p"], "cap_cercanias": ["n_alerts"]}
+ADDED_TABLES = ["alert_route", "cercanias_alert_stop", "cercanias_alert_route", "cercanias_alert_recent", "cercanias_alert_version", "cercanias_alert_seen", "cercanias_alert"]
 
 class TempDirTest(unittest.TestCase):
     def setUp(self):
@@ -62,20 +66,26 @@ class IngestTest(TempDirTest):
         out_of_bounds = ["00002", 9000000, *train[2:]]
         for path, capture in {"cercanias": {"f": str(CAPTURED), "v": [vehicle]}, "alerts": {"ts": str(CAPTURED), "a": [alert], "c": [], "cl": []},
                               "extra": {"f": "", "np": None, "tr": [train, out_of_bounds], "v": [["v1", 0, "60000"]]}}.items():
-            file = self.dir / "data" / path / DAY / ("05.json" if path == "alerts" else "05-00.json")
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(json.dumps(capture))
+            self.write(path, "05" if path == "alerts" else "05-00", capture)
+
+    def write(self, source, time, capture):
+        file = self.dir / "data" / source / DAY / f"{time}.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(capture))
 
     def publish_old_layout(self):
-        """The partition of the recorded day as it was before the columns of ADDED existed."""
+        """The partition of the recorded day as it was before ADDED and ADDED_TABLES existed, with another wording in its catalog."""
         self.assertEqual(self.ingest(self.dir / "pub").returncode, 0)
         with duckdb.connect(self.dir / "pub" / f"{DAY}.duckdb") as con:
+            for view in ("v_ld_position", "v_cercanias_position", "v_cercanias_capture"): con.execute(f"DROP VIEW {view}")
+            for table in ADDED_TABLES:
+                con.execute(f"DROP VIEW IF EXISTS v_{table}")
+                con.execute(f"DROP TABLE {table}")
+                for catalog in ("meta_column", "meta_table"): con.execute(f"DELETE FROM {catalog} WHERE table_name = ?", [table])
             for table, columns in ADDED.items():
                 con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * EXCLUDE ({', '.join(columns)}) FROM {table}")
                 con.execute("DELETE FROM meta_column WHERE table_name = ? AND column_name IN (SELECT unnest(?))", [table, columns])
-            for view in ("v_alert_route", "v_ld_position", "v_cercanias_position"): con.execute(f"DROP VIEW {view}")
-            con.execute("DROP TABLE alert_route")
-            for table in ("meta_column", "meta_table"): con.execute(f"DELETE FROM {table} WHERE table_name = 'alert_route'")
+            con.execute("UPDATE meta_column SET description = 'old wording' WHERE table_name = 'regional_pb' AND column_name = 'feed'")
             con.execute("""UPDATE rejected SET raw = replace(raw, ',"feed_p":null', '')""")
             con.execute("DELETE FROM checksum")
             con.executemany("INSERT INTO checksum VALUES (?, ?, ?)", [(t, n, h) for t, (n, h) in checksums(con).items()])
@@ -91,6 +101,59 @@ class IngestTest(TempDirTest):
             self.assertEqual(con.execute("SELECT alert_id, n_entities, route_id FROM v_alert_route ORDER BY 3").fetchall(), [("A1", 3, "10T1"), ("A1", 3, "10T2")])
         codd = subprocess.run([sys.executable, HERE / "test_codd.py", partition], capture_output=True, text=True)
         self.assertEqual(codd.returncode, 0, codd.stdout)
+
+    def test_each_version_of_a_cercanias_alert_is_stored_once(self):
+        self.record(VEHICLE, TRAIN, ALERT)
+        changed = [*RECENT[:3], "later", *RECENT[4:]]
+        reordered = [*RECENT[:4], RECENT[4][::-1], RECENT[5]]
+        for time, alerts in {"05-05": {"al": ["AVISO_1", "AVISO_2", "AVISO_2"], "an": [RECENT]}, "05-10": {"al": ["AVISO_1"], "an": [reordered]},
+                             "05-15": {"al": ["AVISO_1"], "an": [changed]}, "05-20": {"al": [], "an": []}}.items():
+            self.write("cercanias", time, {"f": str(CAPTURED), "v": [VEHICLE], **alerts})
+        self.assertEqual(self.ingest(self.dir / "out").returncode, 0)
+        partition = self.dir / "out" / f"{DAY}.duckdb"
+        with duckdb.connect(partition, read_only=True) as con:
+            for sql, expected in (("SELECT n_alerts FROM v_cercanias_capture ORDER BY ts", [(None,), (3,), (1,), (1,), (0,)]),
+                                  ("SELECT alert_id, count(*) FROM v_cercanias_alert_seen GROUP BY 1 ORDER BY 1", [("AVISO_1", 3), ("AVISO_2", 1)]),
+                                  ("SELECT alert_id, epoch(start_ts), end_ts, text FROM v_cercanias_alert_recent ORDER BY ts", [("AVISO_1", CAPTURED, None, t) for t in ("late", "late", "later")]),
+                                  ("SELECT text FROM cercanias_alert_version ORDER BY 1", [("late",), ("later",)]),
+                                  ("SELECT route_id, count(*) FROM v_cercanias_alert_route GROUP BY 1 ORDER BY 1", [("10T1", 3), ("10T2", 3)]),
+                                  ("SELECT DISTINCT stop_id FROM v_cercanias_alert_stop", [("50703",)]),
+                                  ("SELECT count(*) FROM rejected WHERE table_name <> 'ld_position'", [(0,)])):
+                with self.subTest(sql=sql): self.assertEqual(con.execute(sql).fetchall(), expected)
+        codd = subprocess.run([sys.executable, HERE / "test_codd.py", partition], capture_output=True, text=True)
+        self.assertEqual(codd.returncode, 0, codd.stdout)
+
+    def test_each_version_of_a_road_incident_is_stored_once(self):
+        closed = [*ROAD[:4], "2026-12-30T07:00:00.000+01:00", *ROAD[5:]]
+        for time, captured in {"05-00": {"kp": {}}, "05-15": {"dgt": []}, "05-30": {"dgt": [ROAD]}, "05-45": {"dgt": [ROAD]}, "06-00": {"dgt": [closed]}}.items():
+            self.write("env", time, captured)
+        self.assertEqual(self.ingest(self.dir / "out").returncode, 0)
+        with duckdb.connect(self.dir / "out" / f"{DAY}.duckdb", read_only=True) as con:
+            for sql, expected in (("SELECT n_road_incidents FROM v_env_capture ORDER BY ts", [(None,), (0,), (1,), (1,), (1,)]),
+                                  ("SELECT DISTINCT situation_id, record_id, strftime(start_ts, '%H:%M'), strftime(end_ts, '%H:%M'), severity, road FROM v_road_incident ORDER BY 4 NULLS FIRST",
+                                   [("S1", "R1", "04:30", None, None, "N-400"), ("S1", "R1", "04:30", "06:00", None, "N-400")]),
+                                  ("SELECT count(*) FROM road_incident_version", [(2,)]),
+                                  ("SELECT DISTINCT seq, lat::DOUBLE, lon::DOUBLE, km FROM v_road_incident_point ORDER BY 1", [(1, 39.99445, -3.60549, 37.3), (2, 39.99373, -3.6075, None)]),
+                                  ("SELECT count(*) FROM rejected", [(0,)])):
+                with self.subTest(sql=sql): self.assertEqual(con.execute(sql).fetchall(), expected)
+
+    def test_regional_alerts_are_feeds_of_regional_pb(self):
+        self.write("regional", "05-00", {"mb_al": "AQ==", "et_al": "Ag==", "fgc_al": "Aw=="})
+        self.assertEqual(self.ingest(self.dir / "out").returncode, 0)
+        with duckdb.connect(self.dir / "out" / f"{DAY}.duckdb", read_only=True) as con:
+            self.assertEqual(con.execute("SELECT feed, gz FROM v_regional_pb ORDER BY gz").fetchall(), [("mb_al", b"\x01"), ("et_al", b"\x02"), ("fgc_al", b"\x03")])
+
+    def test_raw_data_no_loader_reads_warns_and_fails_verify(self):
+        for i, (capture, key, what) in enumerate((({"f": "", "v": [VEHICLE], "zz": 1}, "zz", "unknown key"),
+                                                  ({"f": "", "v": [VEHICLE, [*VEHICLE, 1]]}, "v", "rows of 13 fields, 12 known"))):
+            with self.subTest(key=key):
+                self.write("cercanias", "05-00", capture)
+                build = self.ingest(self.dir / f"pub{i}")
+                self.assertEqual(build.returncode, 0, build.stderr)
+                self.assertIn(f"::warning:: {DAY} cercanias.{key}: {what}", build.stderr)
+                verify = self.ingest(self.dir / f"again{i}", "--verify", self.dir / f"pub{i}")
+                self.assertEqual(verify.returncode, 1)
+                self.assertIn(f"MISMATCH {DAY} cercanias.{key}: {what}", verify.stderr)
 
     def test_an_old_partition_verifies_until_the_day_holds_a_value_it_lacks(self):
         old = VEHICLE[:7], TRAIN[:10], ALERT[:5]

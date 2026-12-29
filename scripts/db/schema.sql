@@ -52,14 +52,19 @@ CREATE TABLE IF NOT EXISTS cercanias_vehicle (        -- the same vehicle id is 
   line VARCHAR NOT NULL,
   UNIQUE (code, line)
 );
+CREATE TABLE IF NOT EXISTS cercanias_alert (          -- alert ids seen in the cercanias captures of this partition
+  id UINTEGER PRIMARY KEY,
+  code VARCHAR NOT NULL UNIQUE
+);
 
 -- one capture table per source kind: ts is the UTC time in the file name (minute, or hour for hourly files)
 CREATE TABLE IF NOT EXISTS cap_extra (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path),
   feed_ts TIMESTAMP CHECK (feed_ts BETWEEN '2026-09-01' AND '2100-01-01'), not_positioned INTEGER CHECK (not_positioned >= 0));
 CREATE TABLE IF NOT EXISTS cap_cercanias (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path),
-  feed_ts TIMESTAMP CHECK (feed_ts BETWEEN '2026-09-01' AND '2100-01-01'));
+  feed_ts TIMESTAMP CHECK (feed_ts BETWEEN '2026-09-01' AND '2100-01-01'), n_alerts INTEGER CHECK (n_alerts >= 0));
 CREATE TABLE IF NOT EXISTS cap_regional (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path));
-CREATE TABLE IF NOT EXISTS cap_env (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path));
+CREATE TABLE IF NOT EXISTS cap_env (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path),
+  n_road_incidents INTEGER CHECK (n_road_incidents >= 0));
 CREATE TABLE IF NOT EXISTS cap_schedule (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path),
   feed_ts TIMESTAMP CHECK (feed_ts BETWEEN '2026-09-01' AND '2100-01-01'));
 CREATE TABLE IF NOT EXISTS cap_weather (ts TIMESTAMP PRIMARY KEY CHECK (ts BETWEEN '2026-09-01' AND '2100-01-01'), source_path VARCHAR NOT NULL REFERENCES source (path),
@@ -151,6 +156,33 @@ CREATE TABLE IF NOT EXISTS cercanias_position (
   pos_ts TIMESTAMP CHECK (pos_ts BETWEEN '2026-09-01' AND '2100-01-01'),
   PRIMARY KEY (ts, vehicle)
 );
+CREATE TABLE IF NOT EXISTS cercanias_alert_seen (
+  ts TIMESTAMP NOT NULL REFERENCES cap_cercanias (ts),
+  alert UINTEGER NOT NULL REFERENCES cercanias_alert (id),
+  PRIMARY KEY (ts, alert)
+);
+CREATE TABLE IF NOT EXISTS cercanias_alert_version (  -- an alert whose times, text, routes or stops change gets another version
+  version UBIGINT PRIMARY KEY,                        -- hash of the content, so the same version has the same key in every partition
+  alert UINTEGER NOT NULL REFERENCES cercanias_alert (id),
+  start_ts TIMESTAMP,
+  end_ts TIMESTAMP,
+  text VARCHAR
+);
+CREATE TABLE IF NOT EXISTS cercanias_alert_recent (
+  ts TIMESTAMP NOT NULL REFERENCES cap_cercanias (ts),
+  version UBIGINT NOT NULL REFERENCES cercanias_alert_version (version),
+  PRIMARY KEY (ts, version)
+);
+CREATE TABLE IF NOT EXISTS cercanias_alert_route (
+  version UBIGINT NOT NULL REFERENCES cercanias_alert_version (version),
+  route_id VARCHAR NOT NULL,
+  PRIMARY KEY (version, route_id)
+);
+CREATE TABLE IF NOT EXISTS cercanias_alert_stop (
+  version UBIGINT NOT NULL REFERENCES cercanias_alert_version (version),
+  stop_id VARCHAR NOT NULL,
+  PRIMARY KEY (version, stop_id)
+);
 
 -- regional/YYYY-MM-DD/HH-MM.json (every 5 min)
 CREATE TABLE IF NOT EXISTS fgc_position (             -- a unit can appear several times per capture (coupled trains) or be null, so seq is the key
@@ -169,7 +201,7 @@ CREATE TABLE IF NOT EXISTS fgc_position (             -- a unit can appear sever
 );
 CREATE TABLE IF NOT EXISTS regional_pb (              -- raw GTFS-RT protobuf, gzipped, as the recorder stored it (decode offline)
   ts TIMESTAMP NOT NULL REFERENCES cap_regional (ts),
-  feed VARCHAR NOT NULL CHECK (feed IN ('mb_vp', 'mb_tu', 'et_tu')),
+  feed VARCHAR NOT NULL CHECK (feed IN ('mb_vp', 'mb_tu', 'et_tu', 'mb_al', 'et_al', 'fgc_al')),
   gz BLOB NOT NULL,
   PRIMARY KEY (ts, feed)
 );
@@ -221,6 +253,33 @@ CREATE TABLE IF NOT EXISTS ems_country (
   country VARCHAR NOT NULL,
   PRIMARY KEY (ts, code, country),
   FOREIGN KEY (ts, code) REFERENCES ems_activation (ts, code)
+);
+CREATE TABLE IF NOT EXISTS road_incident_version (    -- a record whose fields or points change gets another version
+  version UBIGINT PRIMARY KEY,                        -- hash of the content, as in cercanias_alert_version
+  situation_id VARCHAR NOT NULL,
+  record_id VARCHAR NOT NULL,
+  updated_ts TIMESTAMP,
+  start_ts TIMESTAMP,
+  end_ts TIMESTAMP,
+  type VARCHAR,
+  cause VARCHAR,
+  detail VARCHAR,
+  severity VARCHAR,
+  road VARCHAR,
+  place VARCHAR
+);
+CREATE TABLE IF NOT EXISTS road_incident (
+  ts TIMESTAMP NOT NULL REFERENCES cap_env (ts),
+  version UBIGINT NOT NULL REFERENCES road_incident_version (version),
+  PRIMARY KEY (ts, version)
+);
+CREATE TABLE IF NOT EXISTS road_incident_point (      -- one point, or the two ends of a stretch
+  version UBIGINT NOT NULL REFERENCES road_incident_version (version),
+  seq INTEGER NOT NULL CHECK (seq > 0),
+  lat DECIMAL(8,5) NOT NULL CHECK (lat BETWEEN 35 AND 47),
+  lon DECIMAL(8,5) NOT NULL CHECK (lon BETWEEN -10 AND 6),
+  km DOUBLE,
+  PRIMARY KEY (version, seq)
 );
 
 -- schedule/YYYY-MM-DD/HH.json (hourly)
@@ -311,6 +370,12 @@ INSERT OR REPLACE INTO meta_table VALUES
   ('station', 'static/renfe_estaciones.csv', 'Renfe station codes with name and position'),
   ('train', 'extra tr, gps o, schedule tr', 'long-distance train codes seen in this partition'),
   ('cercanias_vehicle', 'cercanias v', 'Cercanias vehicle id and line pairs seen in this partition'),
+  ('cercanias_alert', 'cercanias al, an', 'alert ids seen in the cercanias captures of this partition'),
+  ('cercanias_alert_seen', 'cercanias al', 'alerts present in the feed at each capture, every 5 min'),
+  ('cercanias_alert_version', 'cercanias an', 'content of the alerts started in the 2 hours before a capture, once per distinct content'),
+  ('cercanias_alert_recent', 'cercanias an', 'alert versions listed as recent at each capture, every 5 min'),
+  ('cercanias_alert_route', 'cercanias an', 'routes each alert version affects'),
+  ('cercanias_alert_stop', 'cercanias an', 'stops each alert version affects'),
   ('cap_extra', 'extra file names', 'one row per extra capture (every minute)'),
   ('cap_cercanias', 'cercanias file names', 'one row per cercanias capture (every 5 min)'),
   ('cap_regional', 'regional file names', 'one row per regional capture (every 5 min)'),
@@ -327,13 +392,16 @@ INSERT OR REPLACE INTO meta_table VALUES
   ('weather_grid', 'weather', 'Open-Meteo current weather on the 0.5 degree grid, hourly'),
   ('cercanias_position', 'cercanias v', 'Cercanias and conventional-line vehicles from the Renfe GTFS-RT, every 5 min'),
   ('fgc_position', 'regional fgc', 'FGC Geotren positions, every 5 min'),
-  ('regional_pb', 'regional mb, et', 'Metro Bilbao and Euskotren GTFS-RT protobuf, gzipped'),
+  ('regional_pb', 'regional mb, et, mb_al, et_al, fgc_al', 'Metro Bilbao, Euskotren and FGC GTFS-RT protobuf, gzipped'),
   ('aemet_warning', 'env aemet', 'active AEMET weather warnings, every 15 min'),
   ('earthquake', 'env ign', 'IGN earthquakes with origin time in the last 30 min'),
   ('kp', 'env kp.k', 'NOAA planetary K index, last 1-min point'),
   ('swpc_alert', 'env kp.a', 'NOAA SWPC alerts issued in the last 30 min'),
   ('ems_activation', 'env ems', 'last 5 Copernicus EMS rapid mapping activations, hourly'),
   ('ems_country', 'env ems', 'countries of each EMS activation'),
+  ('road_incident_version', 'env dgt', 'content of the DGT road incident records near the tracks, once per distinct content'),
+  ('road_incident', 'env dgt', 'road incident versions in the DGT feed at each capture, every 15 min'),
+  ('road_incident_point', 'env dgt', 'point of each road incident version, or the two ends of its stretch'),
   ('schedule_stop', 'schedule tr', 'planned timetable of the trains running now, hourly'),
   ('alert', 'alerts a', 'Renfe GTFS-RT service alerts, hourly'),
   ('alert_route', 'alerts a', 'routes each service alert affects'),
@@ -375,10 +443,27 @@ INSERT OR REPLACE INTO meta_column VALUES
   ('cap_cercanias', 'ts', 'UTC', 'capture minute from the file name'),
   ('cap_cercanias', 'source_path', NULL, 'file the capture was read from'),
   ('cap_cercanias', 'feed_ts', 'UTC', 'GTFS-RT header timestamp'),
+  ('cap_cercanias', 'n_alerts', 'alerts', 'entries in the alerts feed (an id can repeat); 0 when it was read and empty, NULL when it failed, was stale or was not recorded yet'),
+  ('cercanias_alert', 'id', NULL, 'surrogate key, valid inside this partition only'),
+  ('cercanias_alert', 'code', NULL, 'GTFS-RT alert id'),
+  ('cercanias_alert_seen', 'ts', 'UTC', 'capture'),
+  ('cercanias_alert_seen', 'alert', NULL, 'cercanias_alert.id'),
+  ('cercanias_alert_version', 'version', NULL, 'hash of id, times, text, routes and stops; the same in every partition'),
+  ('cercanias_alert_version', 'alert', NULL, 'cercanias_alert.id'),
+  ('cercanias_alert_version', 'start_ts', 'UTC', 'start of the first active period'),
+  ('cercanias_alert_version', 'end_ts', 'UTC', 'end of the first active period'),
+  ('cercanias_alert_version', 'text', NULL, 'description text'),
+  ('cercanias_alert_recent', 'ts', 'UTC', 'capture'),
+  ('cercanias_alert_recent', 'version', NULL, 'cercanias_alert_version.version'),
+  ('cercanias_alert_route', 'version', NULL, 'cercanias_alert_version.version'),
+  ('cercanias_alert_route', 'route_id', NULL, 'GTFS route id'),
+  ('cercanias_alert_stop', 'version', NULL, 'cercanias_alert_version.version'),
+  ('cercanias_alert_stop', 'stop_id', NULL, 'GTFS stop id'),
   ('cap_regional', 'ts', 'UTC', 'capture minute from the file name'),
   ('cap_regional', 'source_path', NULL, 'file the capture was read from'),
   ('cap_env', 'ts', 'UTC', 'capture minute from the file name'),
   ('cap_env', 'source_path', NULL, 'file the capture was read from'),
+  ('cap_env', 'n_road_incidents', 'records', 'DGT road incident records near the tracks; 0 when there was none, NULL when the source failed or was not recorded yet'),
   ('cap_schedule', 'ts', 'UTC', 'capture hour from the file name'),
   ('cap_schedule', 'source_path', NULL, 'file the capture was read from'),
   ('cap_schedule', 'feed_ts', 'UTC', 'fechaActualizacion of the visor feed'),
@@ -463,7 +548,7 @@ INSERT OR REPLACE INTO meta_column VALUES
   ('fgc_position', 'on_time', NULL, 'en_hora flag'),
   ('fgc_position', 'occupancy', '%', 'occupancy of the first car; NULL when the feed gives no number'),
   ('regional_pb', 'ts', 'UTC', 'capture'),
-  ('regional_pb', 'feed', NULL, 'mb_vp Metro Bilbao positions, mb_tu Metro Bilbao trip updates, et_tu Euskotren trip updates'),
+  ('regional_pb', 'feed', NULL, 'mb_vp Metro Bilbao positions, mb_tu Metro Bilbao trip updates, et_tu Euskotren trip updates; mb_al, et_al, fgc_al service alerts of Metro Bilbao, Euskotren and FGC'),
   ('regional_pb', 'gz', 'gzip bytes', 'raw GTFS-RT protobuf, gzipped'),
   ('aemet_warning', 'ts', 'UTC', 'capture'),
   ('aemet_warning', 'cap_file', NULL, 'CAP file name of the warning'),
@@ -494,6 +579,25 @@ INSERT OR REPLACE INTO meta_column VALUES
   ('ems_country', 'ts', 'UTC', 'capture'),
   ('ems_country', 'code', NULL, 'EMS activation code'),
   ('ems_country', 'country', NULL, 'country name'),
+  ('road_incident_version', 'version', NULL, 'hash of every field and point; the same in every partition'),
+  ('road_incident_version', 'situation_id', NULL, 'DATEX II situation id; a situation can have several records'),
+  ('road_incident_version', 'record_id', NULL, 'DATEX II situationRecord id'),
+  ('road_incident_version', 'updated_ts', 'UTC', 'time of this version of the record (situationRecordVersionTime)'),
+  ('road_incident_version', 'start_ts', 'UTC', 'start (overallStartTime)'),
+  ('road_incident_version', 'end_ts', 'UTC', 'end (overallEndTime); NULL when the feed gives none'),
+  ('road_incident_version', 'type', NULL, 'type of the situationRecord'),
+  ('road_incident_version', 'cause', NULL, 'causeType'),
+  ('road_incident_version', 'detail', NULL, 'first value of detailedCauseType'),
+  ('road_incident_version', 'severity', NULL, 'severity; NULL when the feed gives none'),
+  ('road_incident_version', 'road', NULL, 'road name'),
+  ('road_incident_version', 'place', NULL, 'infrastructureDescriptor'),
+  ('road_incident', 'ts', 'UTC', 'capture'),
+  ('road_incident', 'version', NULL, 'road_incident_version.version'),
+  ('road_incident_point', 'version', NULL, 'road_incident_version.version'),
+  ('road_incident_point', 'seq', NULL, 'position of the point in the record (1-based)'),
+  ('road_incident_point', 'lat', 'degrees', 'latitude'),
+  ('road_incident_point', 'lon', 'degrees', 'longitude'),
+  ('road_incident_point', 'km', 'km', 'kilometre point of the road'),
   ('schedule_stop', 'ts', 'UTC', 'capture'),
   ('schedule_stop', 'train', NULL, 'train.id (idTren)'),
   ('schedule_stop', 'seq', NULL, 'stop order (1-based)'),
@@ -550,6 +654,11 @@ CREATE OR REPLACE VIEW v_ld_trip_update AS SELECT ts, seq, trip_id, stop_id, del
 CREATE OR REPLACE VIEW v_weather_point AS SELECT ts, lat, lon, temperature_2m, precipitation, wind_speed_10m, wind_gusts_10m, visibility, weather_code FROM weather_point;
 CREATE OR REPLACE VIEW v_weather_grid AS SELECT ts, lat, lon, temperature_2m, precipitation, snowfall, wind_speed_10m, wind_gusts_10m, visibility, weather_code, cloud_cover, pressure_msl, relative_humidity_2m, soil_moisture_0_to_1cm, is_day FROM weather_grid;
 CREATE OR REPLACE VIEW v_cercanias_position AS SELECT t.ts, v.code AS vehicle_id, v.line, t.lat, t.lon, t.status, t.stop_id, t.delay_s, t.trip_id, t.arrival_ts, t.arrival_stop_id, t.platform, t.pos_ts FROM cercanias_position t JOIN cercanias_vehicle v ON v.id = t.vehicle;
+CREATE OR REPLACE VIEW v_cercanias_capture AS SELECT ts, feed_ts, n_alerts FROM cap_cercanias;
+CREATE OR REPLACE VIEW v_cercanias_alert_seen AS SELECT t.ts, a.code AS alert_id FROM cercanias_alert_seen t JOIN cercanias_alert a ON a.id = t.alert;
+CREATE OR REPLACE VIEW v_cercanias_alert_recent AS SELECT t.ts, t.version, a.code AS alert_id, v.start_ts, v.end_ts, v.text FROM cercanias_alert_recent t JOIN cercanias_alert_version v ON v.version = t.version JOIN cercanias_alert a ON a.id = v.alert;
+CREATE OR REPLACE VIEW v_cercanias_alert_route AS SELECT t.ts, t.version, r.route_id FROM cercanias_alert_recent t JOIN cercanias_alert_route r ON r.version = t.version;
+CREATE OR REPLACE VIEW v_cercanias_alert_stop AS SELECT t.ts, t.version, s.stop_id FROM cercanias_alert_recent t JOIN cercanias_alert_stop s ON s.version = t.version;
 CREATE OR REPLACE VIEW v_fgc_position AS SELECT ts, seq, unit, line, lat, lon, direction, origin, destination, on_time, occupancy FROM fgc_position;
 CREATE OR REPLACE VIEW v_regional_pb AS SELECT ts, feed, gz FROM regional_pb;
 CREATE OR REPLACE VIEW v_aemet_warning AS SELECT ts, cap_file, level, phenomenon, zone, validity FROM aemet_warning;
@@ -558,6 +667,9 @@ CREATE OR REPLACE VIEW v_kp AS SELECT ts, time_tag, kp_index, estimated_kp FROM 
 CREATE OR REPLACE VIEW v_swpc_alert AS SELECT ts, product_id, issue_ts, message FROM swpc_alert;
 CREATE OR REPLACE VIEW v_ems_activation AS SELECT ts, code, name, event_ts, last_update FROM ems_activation;
 CREATE OR REPLACE VIEW v_ems_country AS SELECT ts, code, country FROM ems_country;
+CREATE OR REPLACE VIEW v_env_capture AS SELECT ts, n_road_incidents FROM cap_env;
+CREATE OR REPLACE VIEW v_road_incident AS SELECT t.ts, t.version, v.situation_id, v.record_id, v.updated_ts, v.start_ts, v.end_ts, v.type, v.cause, v.detail, v.severity, v.road, v.place FROM road_incident t JOIN road_incident_version v ON v.version = t.version;
+CREATE OR REPLACE VIEW v_road_incident_point AS SELECT t.ts, t.version, p.seq, p.lat, p.lon, p.km FROM road_incident t JOIN road_incident_point p ON p.version = t.version;
 CREATE OR REPLACE VIEW v_schedule_stop AS SELECT t.ts, r.code AS train_id, t.seq, t.station, t.arrival, t.departure FROM schedule_stop t JOIN train r ON r.id = t.train;
 CREATE OR REPLACE VIEW v_alert AS SELECT ts, alert_id, n_entities, start_ts, end_ts, text FROM alert;
 CREATE OR REPLACE VIEW v_alert_route AS SELECT ts, alert_id, n_entities, route_id FROM alert_route;

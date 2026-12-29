@@ -18,8 +18,12 @@ JSON and compares checksums. Partitions are immutable once published. The JSON s
 | `ld_vehicle`, `ld_trip_update` | GTFS-RT LD entity per capture | `extra` v, u |
 | `weather_point`, `weather_grid` | Open-Meteo point every 15 min / 0.5 degree cell every hour | `extra` w, `weather` |
 | `cercanias_position` | Cercanias vehicle per 5 min: delay unwrapped, trip id, expected arrival and its stop, platform | `cercanias` v |
-| `fgc_position`, `regional_pb` | FGC train per 5 min; Metro Bilbao and Euskotren protobuf (gzip BLOB) | `regional` |
+| `cercanias_alert`, `cercanias_alert_seen` | alert id seen that day, with a small integer id / alert present in the feed per 5 min | `cercanias` al |
+| `cercanias_alert_version`, `cercanias_alert_recent` | distinct content of an alert (times, text, routes, stops) / version listed as recent (started in the last 2 hours) per 5 min | `cercanias` an |
+| `cercanias_alert_route`, `cercanias_alert_stop` | route / stop of an alert version | `cercanias` an |
+| `fgc_position`, `regional_pb` | FGC train per 5 min; Metro Bilbao, Euskotren and FGC protobuf, service alerts included (gzip BLOB) | `regional` |
 | `aemet_warning`, `earthquake`, `kp`, `swpc_alert`, `ems_activation`, `ems_country` | environmental context per 15 min | `env` |
+| `road_incident_version`, `road_incident_point`, `road_incident` | distinct content of a DGT road incident record near the tracks / its points / version in the feed per 15 min | `env` dgt |
 | `schedule_stop` | planned stop of a running train, hourly | `schedule` |
 | `alert`, `alert_route`, `cancellation` | Renfe service alert, route it affects and cancelled trip, hourly | `alerts` |
 | `gps_position`, `gps_route` | long-distance position per 5 min and the route of each train that day | `gps`, `gps-night` |
@@ -33,6 +37,11 @@ Conventions (top of `schema.sql`): keys are `(ts, small integer)`, every TIMESTA
 degrees, NULL means the feed gave no value (recorder sentinels like `''`, `0`, `-1` are mapped to NULL on ingest).
 The public API is the `v_*` views: explicit column lists, surrogate ids resolved to codes (`train_id`,
 `vehicle_id`), so a new base column changes no view.
+
+An alert or a road incident repeats in many captures, so its content is stored once and each capture points to it. `version`
+is a hash of the content: a changed text or time is another version, and the same version has the same key in every partition.
+`v_cercanias_capture.n_alerts` and `v_env_capture.n_road_incidents` tell a failed source (NULL) from an empty one (0). A
+regional alert feed that is missing from `regional_pb` failed, was empty or was not due: the recorder does not tell them apart.
 
 Renfe removed the delay from the Cercanias trip updates between 2026-12-18 and 2026-12-29, so `delay_s` is NULL since
 2026-12-29. The delay is `arrival_ts` minus the planned arrival of `trip_id` at `arrival_stop_id` (not `stop_id`, which
@@ -69,7 +78,15 @@ python3 scripts/db/test_codd.py parts/*.duckdb
 Ingest is idempotent (natural keys, `INSERT OR IGNORE`) and deterministic: a rebuild of the same day gives the same
 checksums, which is what `--verify` and the Sunday job rely on. A partition published before a column or table was
 added keeps its layout: `--verify` compares it over the columns it has, and any value of the rebuild that it has no
-column for is a mismatch, so the JSON of that day is never pruned. New columns go at the end of a table. It reads each file set once with `read_text`,
+column for is a mismatch, so the JSON of that day is never pruned. New columns go at the end of a table. The wording of the
+catalog can change: `--verify` compares only which tables and columns it lists.
+
+`keys.json` declares the top-level keys of each source and the fields of their rows. A key or a longer row that it does not
+declare is a warning in a build and a mismatch in `--verify`, so that day is not pruned either. To record a new field, load it
+in `ingest.py` and `schema.sql` and add its name to `keys.json`. Fields inside nested objects (`mb`, `kp`, `ems`, `stats`,
+the stops of `schedule`) are not checked. `stale` of `alerts` is declared but not stored: it means `feed_ts` is over a day old.
+
+It reads each file set once with `read_text`,
 unnests it in SQL and inserts in key order; the constraints it checks before inserting are read from
 `duckdb_constraints()`, so `schema.sql` is the only place they are written. One day takes 3 to 4 s.
 
