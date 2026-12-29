@@ -1,4 +1,4 @@
-// Offline check of the regional and stats recorders: stubbed fetch and clock
+// Offline check of the regional, stats and context recorders (stubbed)
 import assert from "node:assert/strict";
 process.env.CRON_SECRET = "test-secret";
 const { default: handler } = await import("../api/record.js");
@@ -10,6 +10,9 @@ const ET_RUNS_PER_HOUR = 4;
 const OK = 200;
 const SERVER_ERROR = 500;
 const FEED_DOWN = 503;
+const BAD_GATEWAY = 502;
+const READ_ATTEMPTS = 3;
+const WEATHER = "api.open-meteo.com";
 const GITHUB = "https://api.github.com/";
 
 const RealDate = Date;
@@ -19,12 +22,17 @@ globalThis.Date = class extends RealDate {
   constructor(...args) { super(...(args.length ? args : [now])); }
 };
 
-let requests = [], rawStatus = OK, trains = [];
+let requests = [], rawStatus = OK, trains = [], weatherFailures = 0;
 globalThis.fetch = async (url, options = {}) => {
   requests.push({ url, ...options });
   if (options.method === "PUT") return Response.json({});
   if (url.startsWith(GITHUB)) return Response.json({}, { status: 404 });
   if (url.endsWith("flotaLD.json")) return Response.json({ trenes: trains }, { status: rawStatus });
+  if (url.includes(WEATHER)) {
+    if (!weatherFailures) return Response.json([{ current: { time: "2027-01-01T10:00" } }]);
+    if (weatherFailures-- % 2) throw new TypeError("fetch failed");
+    return Response.json({}, { status: FEED_DOWN });
+  }
   return Response.json({ results: [] });
 };
 
@@ -67,6 +75,30 @@ rawStatus = FEED_DOWN;
 const failed = await call("stats");
 assert.equal(failed.code, FEED_DOWN, "a failing raw feed must not answer 200");
 assert.equal(failed.body.error, "upstream " + FEED_DOWN);
+
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (fn) => queueMicrotask(fn);
+const asked = (part) => requests.filter((r) => r.method !== "PUT" && r.url.includes(part)).length;
+const saved = () => requests.filter((r) => r.method === "PUT").map((r) => r.url.split("/contents/")[1].split("/")[0]).sort();
+
+weatherFailures = READ_ATTEMPTS - 1;
+const flaky = await call("context");
+assert.equal(flaky.code, OK, "weather failing twice must still be saved");
+assert.equal(asked(WEATHER), READ_ATTEMPTS);
+assert.deepEqual(saved(), ["alerts", "weather"]);
+
+weatherFailures = Infinity;
+const down = await call("context");
+assert.equal(down.code, BAD_GATEWAY);
+assert.equal(asked(WEATHER), READ_ATTEMPTS);
+assert.deepEqual(saved(), ["alerts"], "a dead weather source must not lose the alerts");
+
+weatherFailures = 0;
+assert.equal((await call("context")).code, OK);
+for (const source of [WEATHER, "alerts.json", "trip_updates.json", "trip_updates_LD.json"]) {
+  assert.equal(asked(source), 1, `${source} is asked once when nothing fails`);
+}
+globalThis.setTimeout = realSetTimeout;
 
 rawStatus = OK;
 delete process.env.GH_TOKEN;
