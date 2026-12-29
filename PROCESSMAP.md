@@ -9,9 +9,9 @@ Every actor that runs at the same time as another, what they share, and who owns
 | record-extra | cron-job.org, every minute | one request | Renfe, GTFS-RT, Open-Meteo | `data`: `extra/` |
 | record-gps | cron-job.org, every 5 min (minute 0) | one request | Renfe, its daily file | `data`: `gps/`, `gps-night/` |
 | record-stats | cron-job.org, every 5 min (minute 2) | one request | Renfe, `/api/fleet`, its daily file | `data`: `stats/` |
-| record-cercanias | cron-job.org, every 5 min (minute 3) | one request | GTFS-RT | `data`: `cercanias/` |
-| record-regional | cron-job.org, every 5 min (minute 4) | one request | CTB, Euskotren, FGC | `data`: `regional/` |
-| record-env | cron-job.org, every 15 min | one request | AEMET, IGN, NOAA, Copernicus | `data`: `env/` |
+| record-cercanias | cron-job.org, every 5 min (minute 3) | one request | GTFS-RT, Renfe alerts | `data`: `cercanias/` |
+| record-regional | cron-job.org, every 5 min (minute 4) | one request | CTB, Euskotren, FGC, and their alerts | `data`: `regional/` |
+| record-env | cron-job.org, every 15 min | one request | AEMET, IGN, NOAA, Copernicus, DGT | `data`: `env/` |
 | record-schedule | cron-job.org, hourly | one request | Renfe | `data`: `schedule/` |
 | record-context | cron-job.org, hourly | one request | Open-Meteo, Renfe alerts | `data`: `weather/`, `alerts/` |
 | /api/fleet | every open page (15 s), record-stats | one request | Renfe | Redis |

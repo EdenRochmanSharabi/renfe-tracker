@@ -1,21 +1,22 @@
 # State
 
 ## Now
-Recording works. Since 2026-12-29 15:58 UTC the Cercanias captures hold what gives the delay Renfe no longer sends (trip id, expected arrival), the timetables are archived daily and the partitions have the new columns. In progress, not deployed:
-- service incidents every 5 minutes, and the alerts of FGC, Metro Bilbao and Euskotren.
+Recording works, with new data since 2026-12-29: what gives the Cercanias delay Renfe no longer sends, service incidents every 5 minutes, regional alerts, DGT road incidents near the tracks, and the timetables archived daily. In progress:
+- the database tables for the incidents, and a guard so that prune never deletes a key the database does not know;
+- Cercanias charts and summary with the delay computed from the timetable.
 
 ## Generated
 Last capture on the `data` branch:
 <!-- render:last_capture -->
-2026-12-29T16:03:08Z extra 2026-12-29 16-03
+2026-12-29T16:19:09Z extra 2026-12-29 16-19
 <!-- /render:last_capture -->
 
 Last run of each workflow:
 <!-- render:workflows -->
 archive-timetables: success 2026-12-29T16:02:48Z
 backup-data: success 2026-12-27T10:58:10Z
-build-db:  2026-12-29T16:04:01Z
-ci: success 2026-12-29T16:02:48Z
+build-db: success 2026-12-29T16:04:01Z
+ci: success 2026-12-29T16:18:54Z
 prune-data: success 2026-12-27T16:57:53Z
 update-charts: success 2026-12-29T15:43:52Z
 validate-data: failure 2026-12-29T15:19:26Z
@@ -39,6 +40,5 @@ dispatcher ok
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-1. Cercanias charts, summary and health index with the computed delay.
-2. DGT incidents near the tracks, on the env recorder.
-3. The ERAIL accidents of Spain (local copy in `data/erail/`) as reference data, citing ERA.
+1. The README of the `data` branch: the new keys and the DGT attribution.
+2. The ERAIL accidents of Spain (local copy in `data/erail/`) as reference data, citing ERA.

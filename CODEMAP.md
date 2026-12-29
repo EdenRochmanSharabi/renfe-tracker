@@ -4,16 +4,17 @@ Map of the code: what each file does, who uses it and where its checks are. Upda
 Layers and limits: `design.json`. Actors and shared state: `PROCESSMAP.md`. Data formats: README of the `data` branch.
 
 ## recorders (`lib/`)
-Each default export is `handler(req, res)`: checks `x-cron-secret`, fetches one source, writes to the `data` branch through the GitHub contents API. All are used by `api/record.js`; checks: `scripts/test-dispatcher.mjs`, `scripts/test-recorders.mjs`.
+Each `record-*.js` exports by default `handler(req, res)`: checks `x-cron-secret`, fetches one source, writes to the `data` branch through the GitHub contents API. All are used by `api/record.js`; checks: `scripts/test-dispatcher.mjs`, `scripts/test-recorders.mjs`.
 
 | File | What it saves | Contract |
 | --- | --- | --- |
 | `record-gps.js` | long-distance positions, one daily file (`gps/`, or `gps-night/` under 20 trains) | reads: daily file and its sha; writes: the same file; after: the read in the same attempt |
 | `record-stats.js` | fleet delay summary, one daily file (`stats/`); also calls `/api/fleet`, which feeds Redis | reads: daily file and its sha; writes: the same file; after: the read in the same attempt |
 | `record-extra.js` | one file per minute: trains, GTFS-RT vehicles and updates, weather points | writes: new file; after: nothing |
-| `record-cercanias.js` | Cercanias vehicle positions with trip id, expected arrival, platform and position time, one file per capture | writes: new file; after: nothing |
-| `record-regional.js` | Metro Bilbao, Euskotren and FGC, one file per capture | writes: new file; after: nothing |
-| `record-env.js` | AEMET, IGN, NOAA and Copernicus context, one file per capture | writes: new file; after: nothing |
+| `record-cercanias.js` | Cercanias vehicle positions with trip id, expected arrival, platform and position time, and the Renfe service incidents (`al`, `an`), one file per capture | writes: new file; after: nothing |
+| `record-regional.js` | Metro Bilbao, Euskotren and FGC, and their service alerts, one file per capture | writes: new file; after: nothing |
+| `record-env.js` | AEMET, IGN, NOAA and Copernicus context, and DGT road incidents near the tracks, one file per capture | writes: new file; after: nothing |
+| `road-incidents.js` | not a recorder: `roadsNearRail(xml, network)` keeps the DATEX II situations within 200 m of `data/rail-lines.json` | none |
 | `record-schedule.js` | planned timetable of the running trains, one file per hour | writes: new file; after: nothing |
 | `record-context.js` | `getWeather` (0.5 degree grid) and `getAlerts` (Renfe alerts, cancellations), one file each per hour; `read` tries each source up to 3 times and logs the cause | writes: two new files; after: nothing |
 
@@ -51,8 +52,9 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `health_index.py` | hourly anomaly score per 0.25 degree cell | `charts/safety.py` |
 | `build-history-snapshot.mjs` | builds `data/history-snapshot.json` from the `data` branch | by hand |
 | `build-rail-geometry.js` | builds `data/rail-network.json` from OpenStreetMap | `npm run build:rail` |
+| `build-rail-lines.mjs` | builds `data/rail-lines.json`, every railway line in use in Spain, from the OpenStreetMap cache | `npm run build:rail-lines` |
 | `test-dispatcher.mjs` | check of `api/record.js` | `ci.yml` |
-| `test-recorders.mjs` | check of the regional, stats and context recorders | `ci.yml` |
+| `test-recorders.mjs` | check of the recorders with stubbed feeds | `ci.yml` |
 | `test-api.mjs` | check of the Redis gate, the cache headers and the dashboard refresh | `ci.yml` |
 | `test-web.mjs` | check of the historical charts, `data/narrative.json` and the station names of the map | `ci.yml` |
 | `report-issue.sh` | comments on the open issue with the same title, or creates it | every scheduled workflow |
