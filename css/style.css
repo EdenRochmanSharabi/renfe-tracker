@@ -903,7 +903,6 @@ aside::before {
   .search-wrap { flex: 1; min-width: 120px; }
   .filters input[type="search"] { width: 100%; min-width: 120px; }
   .panel-scroll { padding: 14px; }
-  .narr-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
@@ -957,16 +956,6 @@ aside::before {
   .chart-box.tall { height: 260px; }
 
   .maplibregl-cooperative-gesture-screen { font-size: 12px !important; }
-
-  .narr-grid { grid-template-columns: 1fr; padding: 0 12px; }
-  .narr-header { padding: 28px 14px 14px; }
-  .narr-title { font-size: 20px; letter-spacing: 0.5px; }
-  .narr-subtitle { font-size: 12px; }
-  .narr-block { padding: 16px 14px; }
-  .narr-num { font-size: 26px; }
-  .narr-text { font-size: 13px; line-height: 1.6; }
-  .narr-chart { height: 200px; }
-  .narr-section-title { font-size: 13px; }
 }
 
 /* ---------- Narrativa: La muerte del ferrocarril ---------- */
@@ -1083,4 +1072,20 @@ aside::before {
   text-shadow: 0 0 12px var(--accent-glow);
   margin-bottom: 12px;
   letter-spacing: 0.5px;
+}
+
+@media (max-width: 900px) {
+  .narr-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .narr-grid { padding: 0 12px; }
+  .narr-header { padding: 28px 14px 14px; }
+  .narr-title { font-size: 20px; letter-spacing: 0.5px; }
+  .narr-subtitle { font-size: 12px; }
+  .narr-block { padding: 16px 14px; }
+  .narr-num { font-size: 26px; }
+  .narr-text { font-size: 13px; line-height: 1.6; }
+  .narr-chart { height: 200px; }
+  .narr-section-title { font-size: 13px; }
 }
