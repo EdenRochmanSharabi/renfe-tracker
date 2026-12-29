@@ -17,6 +17,7 @@ jobs:
       - run: python3 -m py_compile scripts/*.py scripts/charts/*.py scripts/db/*.py
       - run: node scripts/test-dispatcher.mjs
       - run: node scripts/test-recorders.mjs
+      - run: node scripts/test-web.mjs
       - run: pip install -r scripts/db/requirements.txt
       - run: python3 scripts/db/test_ingest.py
       - run: for f in .github/workflows/*.yml; do ruby -ryaml -e "YAML.load_file(ARGV[0])" "$f"; done

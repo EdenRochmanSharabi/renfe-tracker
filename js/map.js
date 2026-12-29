@@ -26,7 +26,7 @@ RENFE.Map = (function () {
   // tren esté filtrado y no aparezca en lastRoutes).
   let selRoute = null;
 
-  const foreignStationCodes = {};
+  const foreignStationNames = {};
   let overlaysReady = false;   // fuentes/capas superpuestas añadidas
   let handlersBound = false;   // eventos delegados registrados
   let usedFallback = false;    // ya se cambió al estilo raster
@@ -94,7 +94,7 @@ RENFE.Map = (function () {
               RENFE.dynamicStationCoords[code] = { lat: s.lat, lon: s.lon };
             }
             if (json.stations[code].foreign) {
-              foreignStationCodes[code] = true;
+              foreignStationNames[code] = json.stations[code].name;
             }
           }
         }
@@ -575,12 +575,11 @@ RENFE.Map = (function () {
         properties: { name: RENFE.stationName(code) },
       });
     }
-    for (const code in foreignStationCodes) {
+    for (const code in foreignStationNames) {
       if (seen[code]) continue;
       var c = RENFE.stationCoords(code);
-      if (!c) continue;
-      var name = RENFE.stationName(code);
-      if (!name || name.indexOf("Estacion ") === 0) continue;
+      var name = foreignStationNames[code];
+      if (!c || !name) continue;
       features.push({
         type: "Feature",
         geometry: { type: "Point", coordinates: [c.lon, c.lat] },

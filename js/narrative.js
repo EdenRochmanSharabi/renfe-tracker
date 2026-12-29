@@ -1,10 +1,14 @@
 /* ===========================================================
  * narrative.js — Gráficos de la sección "La muerte del
- * ferrocarril español" con datos históricos hardcodeados.
+ * ferrocarril español": las muertes salen de Eurostat, el
+ * resto son datos históricos hardcodeados.
  * =========================================================== */
 "use strict";
 
 (function () {
+  var EUROSTAT_URL = "https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/data/static/eurostat_es.json";
+  var DEATHS_FROM = 2015;
+  var DEATHS_TO = 2024;
   var CRIT = "#ef4444";
   var WARN = "#f59e0b";
   var GOOD = "#10b981";
@@ -179,14 +183,34 @@
       }),
     });
 
-    // 5. Muertes ferroviarias
-    new Chart(document.getElementById("chart-accidents"), {
+    var deathsCanvas = document.getElementById("chart-accidents");
+    RENFE.fetchJSON(EUROSTAT_URL)
+      .then(function (json) { drawDeaths(deathsCanvas, yearlyDeaths(json.rows)); })
+      .catch(function (err) {
+        console.warn("Datos de Eurostat no disponibles:", err.message);
+        deathsCanvas.parentNode.textContent = "No se han podido cargar los datos de Eurostat.";
+      });
+  }
+
+  function yearlyDeaths(rows) {
+    var deaths = rows.filter(function (r) {
+      return r.dataset === "tran_sf_railvi" && r.accident === "TOTAL" &&
+        r.victim === "KIL" && r.pers_cat === "TOTAL" &&
+        r.year >= DEATHS_FROM && r.year <= DEATHS_TO;
+    });
+    console.debug(new Date().toLocaleTimeString("en-GB") + " [devlog] narrative.yearlyDeaths.filter rows=" + rows.length + " kept=" + deaths.length);
+    if (!deaths.length) throw new Error("sin filas de muertes");
+    return deaths.sort(function (a, b) { return a.year - b.year; });
+  }
+
+  function drawDeaths(canvas, deaths) {
+    new Chart(canvas, {
       type: "bar",
       data: {
-        labels: ["2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024"],
+        labels: deaths.map(function (r) { return String(r.year); }),
         datasets: [{
           label: "Muertes",
-          data: [22, 19, 21, 23, 20, 15, 18, 24, 24, 18],
+          data: deaths.map(function (r) { return r.value; }),
           backgroundColor: function (ctx) {
             return ctx.raw >= 22 ? "rgba(239, 68, 68, 0.7)" : "rgba(239, 68, 68, 0.4)";
           },
