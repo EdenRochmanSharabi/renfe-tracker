@@ -1,22 +1,21 @@
 # State
 
 ## Now
-Recording works again. Renfe dropped the `delay` of Cercanias during the outage, so captures since 2026-12-29 15:01 UTC hold none. It can be computed from the expected arrival and Renfe's GTFS timetable (437 of 438 live trips match). In progress, not deployed:
-- recorders: save trip id, expected arrival, platform, position time and the routes of each alert;
-- daily archive of the timetables, the new columns in the partitions, a daily check of empty fields;
-- text under 11 px on the site; a study of new live sources.
+Recording works. Since 2026-12-29 15:58 UTC the Cercanias captures hold what gives the delay Renfe no longer sends (trip id, expected arrival), the timetables are archived daily and the partitions have the new columns. In progress, not deployed:
+- service incidents every 5 minutes, and the alerts of FGC, Metro Bilbao and Euskotren.
 
 ## Generated
 Last capture on the `data` branch:
 <!-- render:last_capture -->
-2026-12-29T15:51:08Z extra 2026-12-29 15-51
+2026-12-29T16:03:08Z extra 2026-12-29 16-03
 <!-- /render:last_capture -->
 
 Last run of each workflow:
 <!-- render:workflows -->
+archive-timetables: success 2026-12-29T16:02:48Z
 backup-data: success 2026-12-27T10:58:10Z
-build-db: failure 2026-12-28T18:58:11Z
-ci: success 2026-12-29T15:50:53Z
+build-db:  2026-12-29T16:04:01Z
+ci: success 2026-12-29T16:02:48Z
 prune-data: success 2026-12-27T16:57:53Z
 update-charts: success 2026-12-29T15:43:52Z
 validate-data: failure 2026-12-29T15:19:26Z
@@ -30,7 +29,7 @@ dispatcher ok
 ## Pending from the owner
 - Create a new `GH_TOKEN` (the present one was pasted in a chat), save it in Vercel Production, redeploy, then delete the old one.
 - Turn on the failure notifications of the cron-job.org jobs. Watch the Upstash quota.
-- Choose which new sources to record.
+- Decide whether to register at the National Access Point for the Ouigo timetable.
 
 ## Open
 - The text "La paradoja del AVE" on the home page has not been checked against any source.
@@ -40,4 +39,6 @@ dispatcher ok
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-Deploy the recorders, then make the Cercanias charts and summary use the computed delay.
+1. Cercanias charts, summary and health index with the computed delay.
+2. DGT incidents near the tracks, on the env recorder.
+3. The ERAIL accidents of Spain (local copy in `data/erail/`) as reference data, citing ERA.

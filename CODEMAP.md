@@ -11,7 +11,7 @@ Each default export is `handler(req, res)`: checks `x-cron-secret`, fetches one 
 | `record-gps.js` | long-distance positions, one daily file (`gps/`, or `gps-night/` under 20 trains) | reads: daily file and its sha; writes: the same file; after: the read in the same attempt |
 | `record-stats.js` | fleet delay summary, one daily file (`stats/`); also calls `/api/fleet`, which feeds Redis | reads: daily file and its sha; writes: the same file; after: the read in the same attempt |
 | `record-extra.js` | one file per minute: trains, GTFS-RT vehicles and updates, weather points | writes: new file; after: nothing |
-| `record-cercanias.js` | Cercanias vehicle positions, one file per capture | writes: new file; after: nothing |
+| `record-cercanias.js` | Cercanias vehicle positions with trip id, expected arrival, platform and position time, one file per capture | writes: new file; after: nothing |
 | `record-regional.js` | Metro Bilbao, Euskotren and FGC, one file per capture | writes: new file; after: nothing |
 | `record-env.js` | AEMET, IGN, NOAA and Copernicus context, one file per capture | writes: new file; after: nothing |
 | `record-schedule.js` | planned timetable of the running trains, one file per hour | writes: new file; after: nothing |
@@ -46,7 +46,8 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 ## scripts (`scripts/`)
 | File | What it does | Used by |
 | --- | --- | --- |
-| `validate_data.py` | `check(root, day)`: captures, gaps and JSON of one UTC day; owns the expectations `PER_CAPTURE`, `HOURLY`, `SCALE` | `validate-data.yml`, `charts/summary.py` |
+| `validate_data.py` | `check(root, day)`: captures, gaps and JSON of one UTC day, and `unfilled`: fields a source stopped filling; owns `PER_CAPTURE`, `HOURLY`, `SCALE`, `FILLED` | `validate-data.yml`, `charts/summary.py` |
+| `test_validate_data.py` | check of `validate_data.py` | `ci.yml` |
 | `health_index.py` | hourly anomaly score per 0.25 degree cell | `charts/safety.py` |
 | `build-history-snapshot.mjs` | builds `data/history-snapshot.json` from the `data` branch | by hand |
 | `build-rail-geometry.js` | builds `data/rail-network.json` from OpenStreetMap | `npm run build:rail` |
@@ -56,9 +57,10 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `test-web.mjs` | check of the historical charts, `data/narrative.json` and the station names of the map | `ci.yml` |
 | `report-issue.sh` | comments on the open issue with the same title, or creates it | every scheduled workflow |
 | `db/schema.sql` | tables, constraints, views and catalogue of a daily partition | `db/ingest.py` |
-| `db/ingest.py` | `build`: one DuckDB partition per UTC day; `checksums`; `--verify` against the published ones | `build-db.yml`, `prune-data.yml` |
+| `db/ingest.py` | `build`: one DuckDB partition per UTC day; `checksums`; `verify` against the published one, over the columns it has | `build-db.yml`, `prune-data.yml` |
 | `db/test_ingest.py` | check of `ingest.py` exit codes and of `report-issue.sh` | `ci.yml` |
-| `db/federate.py` | `attach`: queries several partitions as one database | `db/test_codd.py`, by hand |
+| `db/archive-timetable.sh` | keeps a version of a Renfe timetable in the release `timetables`, once per content | `archive-timetables.yml` |
+| `db/federate.py` | `attach`: queries several partitions as one database, joined by column name | `db/test_codd.py`, by hand |
 | `db/test_codd.py` | Codd's rules 0 to 12 over real partitions | `build-db.yml` |
 | `charts/build.py` | builds every chart of `eden.py`, `maps.py`, `safety.py` with `style.py` | `update-charts.yml` |
 | `charts/common.py` | loading shared by the charts (`gps`, `cercanias`, `mad`, `need`) | the chart modules, `summary.py` |

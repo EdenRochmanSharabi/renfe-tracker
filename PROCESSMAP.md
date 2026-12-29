@@ -20,6 +20,7 @@ Every actor that runs at the same time as another, what they share, and who owns
 | validate-data | GitHub schedule, daily 06:30 | one job | `data` | one lasting issue on failure |
 | update-charts | GitHub schedule, daily 07:15 | one job | `data` | `gallery`, `README.md` on `main` |
 | build-db | GitHub schedule, daily 08:15 and Sunday 09:15 | one job | `data`, releases | releases `db-YYYY-MM` |
+| archive-timetables | GitHub schedule, daily 12:45 | one job | Renfe GTFS timetables | release `timetables` |
 | prune-data | GitHub schedule, Sunday 10:15 | one job | `data`, releases | `data`: removes the per-capture folders of verified old days |
 | backup-data | GitHub schedule, Sunday 04:00 | one job | `data` | releases `backup-*` |
 
@@ -43,5 +44,6 @@ GitHub starts the scheduled jobs hours late, so their order is not guaranteed.
 | Redis aggregates and `last_routes_ts` | the holder of `stats_lock` | Redis | one pipeline at the end of `recordStats` | none: if the holder dies, that sample is lost and the next one waits for the lock to expire |
 | `lastAttempt` | each `/api/fleet` instance | memory only | before the lock is asked for | losing it costs one extra lock request |
 | daily partitions | build-db | releases `db-YYYY-MM` | after Codd's checks pass | rebuilt from `data` while the raw day is kept (30 days) |
+| Renfe timetables | archive-timetables | release `timetables` | once per version | none: Renfe overwrites them, a missed version is lost |
 | charts and summary | update-charts | `gallery` branch | after the build | rebuilt whole every day |
 | schedule of the recorders | the owner | cron-job.org account | by hand | cron-job.org disables a job after repeated failures; it is enabled again by hand |

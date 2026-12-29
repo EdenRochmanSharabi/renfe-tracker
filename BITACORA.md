@@ -19,3 +19,6 @@ Dated history: milestones, incidents, decisions. Append, never rewrite.
 - **Decision.** The other four historical charts get official sources, or are removed where none exists.
 - **Historical charts.** None of the four hand-typed series matched an official one. They now read `data/narrative.json` (Renfe, European Commission RMMS, FFE, Observatorio del Ferrocarril), and the unsupported claims of the texts were corrected or removed. The punctuality percentages are calculated from the train counts behind Renfe's public panel.
 - **Lost field.** Renfe removed `delay` from its trip updates between 2026-12-18 and 2026-12-29: 0 of 424 trains carry it in the 15:43 capture, 406 of 406 did on 2026-12-18 09:43. **Decision:** save what allows computing it and archive the timetables.
+- **New data.** The recorders save the Cercanias trip id, expected arrival, platform and position time (first capture 15:58 UTC), and the timetables are archived in the release `timetables`. Captures of 2026-12-29 15:01 to 15:53 have positions and no delay.
+- **Missing partitions.** `db-2026-12` had none for 2026-12-09 and 2026-12-13, though their raw data exists; both builds were started by hand.
+- **Sources studied.** Chosen: incidents every 5 minutes, regional alerts, timetables, DGT incidents near the tracks, ERAIL. Adif and Iryo refuse automatic access; Ouigo has no open live feed.
