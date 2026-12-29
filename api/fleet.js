@@ -68,7 +68,9 @@ function parseTrains(data) {
   return trains;
 }
 
-const STATS_INTERVAL_MS = 5 * 60 * 1000;
+const CRON_PERIOD_MS = 5 * 60 * 1000;
+const CRON_JITTER_MS = 30 * 1000;
+const STATS_INTERVAL_MS = CRON_PERIOD_MS - CRON_JITTER_MS;
 let lastAttempt = 0; // per-instance: skips the lock SET on most polls
 
 async function recordStats(kv, data) {
@@ -76,7 +78,8 @@ async function recordStats(kv, data) {
     const now = Date.now();
     if (now - lastAttempt < STATS_INTERVAL_MS) return;
     lastAttempt = now;
-    const locked = await kv.set("stats_lock", now, { nx: true, px: STATS_INTERVAL_MS - 5000 });
+    const locked = await kv.set("stats_lock", now, { nx: true, px: STATS_INTERVAL_MS });
+    console.error(`${new Date().toISOString().slice(11, 19)} [devlog] fleet.recordStats.lock acquired=${Boolean(locked)}`);
     if (!locked) return;
 
     const trains = parseTrains(data);

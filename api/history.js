@@ -173,9 +173,12 @@ export default async function handler(req, res) {
       const data = await getRouteAggregates(kv, topN);
       result = { type, count: data.length, data };
     } else if (type === "analytics") {
+      res.setHeader("Cache-Control", "private, no-store");
       const token = req.query.token || req.headers["x-dash-token"] || "";
       const expected = process.env.DASH_TOKEN || "";
-      if (!expected || token !== expected) {
+      const authorized = Boolean(expected) && token === expected;
+      console.error(`${new Date().toISOString().slice(11, 19)} [devlog] history.handler.analytics authorized=${authorized}`);
+      if (!authorized) {
         return res.status(401).json({ error: "unauthorized" });
       }
       const data = await getAnalyticsSummary(kv);
@@ -184,7 +187,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "unknown type: " + type });
     }
 
-    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");
+    if (type !== "analytics") res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60");
     res.setHeader("Access-Control-Allow-Origin", "*");
     return res.status(200).json(result);
   } catch (err) {

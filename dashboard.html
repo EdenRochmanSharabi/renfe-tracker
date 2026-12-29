@@ -278,11 +278,17 @@
     }).join("");
   }
 
+  function drawChart(canvasId, config) {
+    var previous = Chart.getChart($(canvasId));
+    if (previous) previous.destroy();
+    new Chart($(canvasId), config);
+  }
+
   function renderDoughnut(canvasId, entries) {
     var labels = entries.map(function (e) { return e[0]; });
     var data = entries.map(function (e) { return e[1]; });
     var colors = labels.map(function (_, i) { return PALETTE[i % PALETTE.length]; });
-    new Chart($(canvasId), {
+    drawChart(canvasId, {
       type: "doughnut",
       data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 0 }] },
       options: {
@@ -299,7 +305,7 @@
     var entries = Object.entries(daily || {}).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
     var labels = entries.map(function (e) { return e[0].slice(5); });
     var data = entries.map(function (e) { return e[1]; });
-    new Chart($("chart-daily"), {
+    drawChart("chart-daily", {
       type: "bar",
       data: {
         labels: labels,
@@ -320,7 +326,10 @@
 
   function load() {
     fetch("/api/history?type=analytics&token=" + encodeURIComponent(DASH_TOKEN))
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status === 401 ? "token no válido" : "HTTP " + r.status);
+        return r.json();
+      })
       .then(function (json) {
         var analytics = json.data || {};
         var daily = analytics.daily || {};
@@ -342,6 +351,7 @@
         $("refresh-ts").textContent = "Actualizado " + new Date().toLocaleTimeString("es-ES");
       }).catch(function (err) {
         console.error("Error loading dashboard:", err);
+        $("refresh-ts").textContent = "No se pudieron cargar los datos: " + err.message;
       });
   }
 
