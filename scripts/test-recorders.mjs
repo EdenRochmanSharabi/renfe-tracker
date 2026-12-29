@@ -22,12 +22,16 @@ globalThis.Date = class extends RealDate {
   constructor(...args) { super(...(args.length ? args : [now])); }
 };
 
-let requests = [], rawStatus = OK, trains = [], weatherFailures = 0;
+let requests = [], rawStatus = OK, trains = [], weatherFailures = 0, feeds = null;
 globalThis.fetch = async (url, options = {}) => {
   requests.push({ url, ...options });
   if (options.method === "PUT") return Response.json({});
   if (url.startsWith(GITHUB)) return Response.json({}, { status: 404 });
   if (url.endsWith("flotaLD.json")) return Response.json({ trenes: trains }, { status: rawStatus });
+  if (feeds && url.includes("gtfsrt.renfe.com")) {
+    const feed = feeds[url.split("/").pop()];
+    return Response.json(feed ?? {}, { status: feed ? OK : FEED_DOWN });
+  }
   if (url.includes(WEATHER)) {
     if (!weatherFailures) return Response.json([{ current: { time: "2027-01-01T10:00" } }]);
     if (weatherFailures-- % 2) throw new TypeError("fetch failed");
@@ -101,6 +105,50 @@ for (const source of [WEATHER, "alerts.json", "trip_updates.json", "trip_updates
 globalThis.setTimeout = realSetTimeout;
 
 rawStatus = OK;
+const LAT = 42.6, LON = -3.1, LAT_SAVED = 4260000, LON_SAVED = -310000;
+const ARRIVAL = 1798559631, POSITION_TIME = 1798559445, STOPPED_AT = 0;
+const DELAY_S = 60, DELAY_MIN = 11, PRODUCT = 16;
+const vehicle = (id, label, extra) => ({ id: "VP_" + id, vehicle: {
+  position: { latitude: LAT, longitude: LON }, currentStatus: "STOPPED_AT", stopId: "51003", vehicle: { id, label }, ...extra } });
+feeds = {
+  "vehicle_positions.json": { header: { timestamp: String(POSITION_TIME) }, entity: [
+    vehicle("23641", "C4-23641-PLATF.(8)", { trip: { tripId: "3062M23641C4" }, timestamp: String(POSITION_TIME) }),
+    vehicle("23553", "C1-23553", { trip: { tripId: "3062M23553C1" }, timestamp: String(POSITION_TIME) }),
+    vehicle("23107", "C3-23107", {}),
+  ] },
+  "trip_updates.json": { entity: [
+    { tripUpdate: { trip: { tripId: "3062M23641C4" }, stopTimeUpdate: [
+      { stopId: "50701", scheduleRelationship: "SKIPPED" }, { stopId: "50702", departure: { time: String(POSITION_TIME) } },
+      { stopId: "50703", arrival: { time: String(ARRIVAL) } }] } },
+    { tripUpdate: { trip: { tripId: "3062M23553C1" }, delay: DELAY_S } },
+  ] },
+  "alerts.json": { header: { timestamp: String(now / 1000) }, entity: [{ id: "AVISO_1", alert: {
+    activePeriod: [{ start: "1798547400" }], informedEntity: [{ routeId: "10T0007C3" }, { stopId: "12006" }, { routeId: "" }],
+    descriptionText: { translation: [{ text: "aviso" }] } } }] },
+};
+const base = (id, line, delay) => [id, line, LAT_SAVED, LON_SAVED, STOPPED_AT, "51003", delay];
+assert.equal((await call("cercanias")).code, OK);
+assert.deepEqual(written()[0].v, [
+  [...base("23641", "C4", null), "3062M23641C4", ARRIVAL, "50703", "8", POSITION_TIME],
+  [...base("23553", "C1", DELAY_S), "3062M23553C1", null, null, null, POSITION_TIME],
+  [...base("23107", "C3", null), null, null, null, null, null],
+]);
+
+await call("context");
+assert.deepEqual(written().find((f) => f.a).a, [["AVISO_1", "1798547400", null, 3, "aviso", ["10T0007C3"]]]);
+
+delete feeds["trip_updates.json"];
+assert.equal((await call("cercanias")).body.saved, 3, "no trip updates must not lose the vehicles");
+assert.deepEqual(written()[0].v[0], [...base("23641", "C4", null), "3062M23641C4", null, null, "8", POSITION_TIME]);
+
+const train = { codComercial: "18014", latitud: LAT, longitud: LON, ultRetraso: String(DELAY_MIN), codEstAnt: "11200",
+  codEstSig: "11109", horaLlegadaSigEst: "2026-12-29T17:00:00", time: POSITION_TIME, mat: "449017", codProduct: PRODUCT };
+const row = ["18014", LAT_SAVED, LON_SAVED, DELAY_MIN, "11200", "11109", "2026-12-29T17:00:00", POSITION_TIME, "449017", PRODUCT];
+trains = [{ ...train, p: "4" }, train];
+await call("extra");
+assert.deepEqual(written()[0].tr, [[...row, "4"], [...row, null]]);
+assert.equal(written()[0].np, null, "a feed without the unpositioned list is not a zero");
+
 delete process.env.GH_TOKEN;
 const noToken = await call("stats");
 assert.equal(noToken.code, SERVER_ERROR, "a missing GH_TOKEN must answer 500");
