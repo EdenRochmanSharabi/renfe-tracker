@@ -39,7 +39,7 @@ Plain scripts that share the global `RENFE`; `index.html` loads them in this ord
 | `map.js` | `RENFE.Map`: the MapLibre map |
 | `charts.js` | `RENFE.Charts`: the panel charts |
 | `app.js` | polling, filters, panel, details, telemetry |
-| `narrative.js` | charts of the historical section; the deaths come from `static/eurostat_es.json` of the `data` branch |
+| `narrative.js` | charts of the historical section, drawn from `data/narrative.json` (official series, a source per value); the deaths come from `static/eurostat_es.json` of the `data` branch |
 
 Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.html` (daily summary from the `gallery` branch), `accidente.html` (reads `data/accidente.json`).
 
@@ -53,7 +53,7 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `test-dispatcher.mjs` | check of `api/record.js` | `ci.yml` |
 | `test-recorders.mjs` | check of the regional and stats recorders | `ci.yml` |
 | `test-api.mjs` | check of the Redis gate, the cache headers and the dashboard refresh | `ci.yml` |
-| `test-web.mjs` | check of the deaths chart and the station names of the map | `ci.yml` |
+| `test-web.mjs` | check of the historical charts, `data/narrative.json` and the station names of the map | `ci.yml` |
 | `report-issue.sh` | comments on the open issue with the same title, or creates it | every scheduled workflow |
 | `db/schema.sql` | tables, constraints, views and catalogue of a daily partition | `db/ingest.py` |
 | `db/ingest.py` | `build`: one DuckDB partition per UTC day; `checksums`; `--verify` against the published ones | `build-db.yml`, `prune-data.yml` |

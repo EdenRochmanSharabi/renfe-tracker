@@ -17,3 +17,4 @@ Dated history: milestones, incidents, decisions. Append, never rewrite.
 - **Deaths chart.** Nine of its ten hardcoded years did not match Eurostat; it now reads the stored series.
 - **Also fixed.** Euskotren, `record-stats` answering 200 without saving, days without data in `build-db`, one issue per day for one problem, private analytics cacheable by the CDN, the dashboard refresh, an invented maximum of 0 in the worst routes.
 - **Decision.** The other four historical charts get official sources, or are removed where none exists.
+- **Historical charts.** None of the four hand-typed series matched an official one. They now read `data/narrative.json` (Renfe, European Commission RMMS, FFE, Observatorio del Ferrocarril), and the unsupported claims of the texts were corrected or removed. The punctuality percentages are calculated from the train counts behind Renfe's public panel.
