@@ -145,25 +145,23 @@
     </aside>
   </main>
 
-  <!-- Narrativa: La muerte del ferrocarril español -->
+  <!-- Datos históricos del ferrocarril -->
   <section id="narrative">
     <div class="narr-header">
-      <h2 class="narr-title">La muerte del ferrocarril español</h2>
-      <p class="narr-subtitle">Datos históricos sobre el deterioro de la red ferroviaria convencional</p>
+      <h2 class="narr-title">El ferrocarril español en datos</h2>
+      <p class="narr-subtitle">Series oficiales de puntualidad, gasto, red, viajeros y seguridad</p>
     </div>
 
     <div class="narr-grid">
 
       <div class="narr-block">
         <div class="narr-stat-big">
-          <span class="narr-num c-crit">68,8%</span>
-          <span class="narr-label">puntualidad en 2025</span>
+          <span class="narr-num">68,8%</span>
+          <span class="narr-label">puntualidad de AVE y Larga Distancia en 2025</span>
         </div>
         <p class="narr-text">
-          En 2025, solo el 68,8% de los trenes AVE y de Larga Distancia de Renfe llegó con
-          menos de 5 minutos de retraso. En 2019, con la misma medida, era el 82,8%: cayó al 77,1% en 2022 y al
-          70,1% en 2023. Los porcentajes están calculados a partir de los datos del panel
-          público de puntualidad de Renfe.
+          Trenes de Renfe que llegan con menos de 5 minutos de retraso. En 2019 fue el 82,8%.
+          Porcentajes calculados con los datos del panel público de Renfe.
         </p>
         <div class="chart-box narr-chart"><canvas id="chart-punctuality"></canvas></div>
         <p class="narr-source">Fuente: <a style="color:inherit" target="_blank" rel="noopener" href="https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia">Renfe, panel público de puntualidad</a></p>
@@ -171,79 +169,54 @@
 
       <div class="narr-block">
         <div class="narr-stat-big">
-          <span class="narr-num c-warn">95.900 €/km</span>
-          <span class="narr-label">mantenimiento, renovación y mejora por km de línea en 2022</span>
+          <span class="narr-num">95.900 €/km</span>
+          <span class="narr-label">gasto por km de línea en España en 2022</span>
         </div>
         <p class="narr-text">
-          La media de la UE-27 es 191.100 €/km. España gasta la mitad. El dato español de
-          2021 (29.138 €/km) se muestra tal como se publicó, pero parece una declaración
-          incompleta, no una caída real. El déficit acumulado de mantenimiento se estima en
-          3.600 millones de euros según el Instituto de Estudios Económicos, citado por la
-          prensa.
+          Incluye mantenimiento, renovación y mejora. La media de la UE-27 fue de 191.100 €/km.
+          El dato español de 2021 parece incompleto en la fuente.
         </p>
         <div class="chart-box narr-chart"><canvas id="chart-investment"></canvas></div>
-        <p class="narr-source">Fuentes: Comisión Europea, RMMS, <a style="color:inherit" target="_blank" rel="noopener" href="https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx">9.º informe (2018 a 2022)</a> y <a style="color:inherit" target="_blank" rel="noopener" href="https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx">7.º informe (2015 a 2017)</a>; IEE según <a style="color:inherit" target="_blank" rel="noopener" href="https://www.elespanol.com/invertia/observatorios/movilidad/20260318/iee-alerta-deficit-meur-mantenimiento-ferroviario-espana/1003744173193_0.html">El Español</a></p>
+        <p class="narr-source">Fuentes: Comisión Europea, RMMS, <a style="color:inherit" target="_blank" rel="noopener" href="https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx">9.º informe (2018 a 2022)</a> y <a style="color:inherit" target="_blank" rel="noopener" href="https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx">7.º informe (2015 a 2017)</a></p>
       </div>
 
       <div class="narr-block">
         <div class="narr-stat-big">
-          <span class="narr-num c-crit">7.600 km</span>
-          <span class="narr-label">de líneas en desuso, según el inventario de 1993</span>
+          <span class="narr-num">15.654 km</span>
+          <span class="narr-label">red de Adif en 2024</span>
         </div>
         <p class="narr-text">
-          Ese inventario incluye líneas que nunca llegaron a terminarse. Solo en 1985 la red
-          de Renfe perdió 865 km netos. En 2024 la red de Adif sumaba 15.654 km, pero no son
-          la misma red: la de Adif incluye la métrica de la antigua FEVE y la de Renfe no,
-          así que el gráfico las dibuja como dos líneas separadas. Más de 3.500 km de
-          antiguas vías se han reconvertido en carriles bici ("Vías Verdes"), el epitafio
-          más bonito posible para un tren que ya no pasa.
+          Las dos líneas no son comparables: la red de Adif incluye la de ancho métrico de la
+          antigua FEVE y la de Renfe no. No hay datos de 2000 a 2003.
         </p>
         <div class="chart-box narr-chart"><canvas id="chart-network"></canvas></div>
-        <p class="narr-source">Fuentes: Fundación de los Ferrocarriles Españoles, <a style="color:inherit" target="_blank" rel="noopener" href="https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp">FerroEstad</a> y Vías Verdes; <a style="color:inherit" target="_blank" rel="noopener" href="https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx">Observatorio del Ferrocarril 2024, tabla 1.2</a></p>
+        <p class="narr-source">Fuentes: Fundación de los Ferrocarriles Españoles, <a style="color:inherit" target="_blank" rel="noopener" href="https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp">FerroEstad</a>; <a style="color:inherit" target="_blank" rel="noopener" href="https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx">Observatorio del Ferrocarril 2024, tabla 1.2</a></p>
       </div>
 
       <div class="narr-block">
         <div class="narr-stat-big">
-          <span class="narr-num c-good">549,1 M</span>
-          <span class="narr-label">pasajeros en 2024 (máximo desde 2005)</span>
+          <span class="narr-num">549,1 M</span>
+          <span class="narr-label">viajeros en 2024</span>
         </div>
         <p class="narr-text">
-          Paradójicamente, los pasajeros aumentan. Cercanías mueve a la gran mayoría (442 M,
-          más 5,9 M en ancho métrico), aunque sigue por debajo de su máximo de 2006. El récord está en los otros trenes:
-          la Media Distancia llegó a 52,1 M y la Larga Distancia y el AVE, a 48,9 M, las
-          cifras más altas de 2005 a 2024. El total suma Renfe, Ouigo e Iryo, sin contar FGC,
-          Euskotren, FGV ni los metros.
+          Suma Renfe, Ouigo e Iryo. No incluye FGC, Euskotren, FGV ni los metros. Es el valor
+          más alto desde 2005, primer año de la serie.
         </p>
         <div class="chart-box narr-chart"><canvas id="chart-passengers"></canvas></div>
         <p class="narr-source">Fuentes: Observatorio del Ferrocarril en España 2024, <a style="color:inherit" target="_blank" rel="noopener" href="https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf">informe</a> y tablas de <a style="color:inherit" target="_blank" rel="noopener" href="https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx">Cercanías</a>, <a style="color:inherit" target="_blank" rel="noopener" href="https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx">ancho métrico</a> y <a style="color:inherit" target="_blank" rel="noopener" href="https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx">Media Distancia</a></p>
       </div>
 
-      <div class="narr-block">
+      <div class="narr-block narr-block-wide">
         <div class="narr-stat-big">
-          <span class="narr-num c-crit">24,2%</span>
-          <span class="narr-label">de los pasajeros muertos en accidentes ferroviarios en la UE-27, 2010 a 2023</span>
+          <span class="narr-num">18</span>
+          <span class="narr-label">muertes en accidentes ferroviarios en 2024</span>
         </div>
         <p class="narr-text">
-          Son 109 de 451, la cifra más alta de la Unión Europea. Contando a todas las
-          víctimas, y no solo a los pasajeros, España supone el 3,1% (405 de 13.086). Entre
-          2006 y 2023 murieron 138 pasajeros en España. El accidente de Angrois (Santiago,
-          2013) se cobró 80 vidas. Entre 2015 y 2024 hubo 204 muertes en total, el 84,8%
-          (173) en pasos a nivel o por invasión de vía.
+          Incluye pasajeros, personal, usuarios de pasos a nivel y personas en la vía, sin
+          contar suicidios. De las 204 muertes de 2015 a 2024, 7 fueron de pasajeros.
         </p>
         <div class="chart-box narr-chart"><canvas id="chart-accidents"></canvas></div>
-        <p class="narr-source">Fuentes: <a style="color:inherit" target="_blank" rel="noopener" href="https://ec.europa.eu/eurostat/databrowser/view/tran_sf_railvi/default/table">Eurostat (tran_sf_railvi)</a>, CIAF</p>
-      </div>
-
-      <div class="narr-block narr-block-wide">
-        <h3 class="narr-section-title">La paradoja del AVE</h3>
-        <p class="narr-text">
-          España tiene la segunda red de alta velocidad más extensa del mundo tras China.
-          Pero esa inversión masiva en AVE se financió desviando recursos de la red
-          convencional. El resultado: trenes de 300 km/h conectan Madrid con las capitales,
-          mientras las líneas regionales que unen pueblos y ciudades medianas se deterioran,
-          pierden frecuencias y finalmente se cierran. Los datos que ves arriba, en tiempo
-          real, son la consecuencia.
-        </p>
+        <p class="narr-source">Fuente: <a style="color:inherit" target="_blank" rel="noopener" href="https://ec.europa.eu/eurostat/databrowser/view/tran_sf_railvi/default/table">Eurostat (tran_sf_railvi)</a></p>
       </div>
 
     </div>

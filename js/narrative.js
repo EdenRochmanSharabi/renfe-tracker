@@ -7,7 +7,7 @@
   var DEATHS_TO = 2024;
   var PUNCTUALITY_AXIS = { min: 60, max: 100 };
   var NETWORK_AXIS = { min: 10000 };
-  var CRIT = "#ef4444";
+  var CHART_FONT_PX = 11;
   var WARN = "#f59e0b";
   var GOOD = "#10b981";
   var ACCENT = "#38bdf8";
@@ -20,16 +20,16 @@
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        labels: { color: TEXT2, font: { size: 10, family: "system-ui" }, boxWidth: 12 },
+        labels: { color: TEXT2, font: { size: CHART_FONT_PX, family: "system-ui" }, boxWidth: 12 },
       },
     },
     scales: {
       x: {
-        ticks: { color: MUTED, font: { size: 9 } },
+        ticks: { color: MUTED, font: { size: CHART_FONT_PX } },
         grid: { color: GRID },
       },
       y: {
-        ticks: { color: MUTED, font: { size: 9 } },
+        ticks: { color: MUTED, font: { size: CHART_FONT_PX } },
         grid: { color: GRID },
       },
     },
@@ -105,12 +105,12 @@
       data: yearlyData(series, {
         "Renfe AVE y Larga Distancia, menos de 5 minutos": {
           label: "AVE y Larga Distancia, menos de 5 min",
-          borderColor: CRIT,
-          backgroundColor: "rgba(239, 68, 68, 0.1)",
+          borderColor: ACCENT,
+          backgroundColor: "rgba(56, 189, 248, 0.1)",
           fill: true,
           tension: 0.3,
           pointRadius: 3,
-          pointBackgroundColor: CRIT,
+          pointBackgroundColor: ACCENT,
         },
       }),
       options: merge(baseOpts, {
@@ -228,10 +228,8 @@
         datasets: [{
           label: "Muertes",
           data: deaths.map(function (r) { return r.value; }),
-          backgroundColor: function (ctx) {
-            return ctx.raw >= 22 ? "rgba(239, 68, 68, 0.7)" : "rgba(239, 68, 68, 0.4)";
-          },
-          borderColor: CRIT,
+          backgroundColor: "rgba(56, 189, 248, 0.6)",
+          borderColor: ACCENT,
           borderWidth: 1,
         }],
       },
