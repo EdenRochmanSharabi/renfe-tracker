@@ -1,4 +1,4 @@
-// Offline check of the deaths chart and of the foreign station labels
+// Offline check of the narrative charts and of the foreign station labels
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -19,14 +19,31 @@ const load = (files, stubs) => {
   return context;
 };
 
-const drawNarrative = async (fetch) => {
-  const box = { textContent: "" }, charts = {};
-  const document = { readyState: "complete", getElementById: (id) => ({ id, parentNode: box }) };
+const published = JSON.parse(readFileSync(new URL("../data/narrative.json", import.meta.url), "utf8"));
+const seriesKeys = Object.keys(published);
+assert.deepEqual(seriesKeys, ["punctuality", "investment", "network", "passengers"]);
+for (const { name, data } of seriesKeys.flatMap((key) => published[key].series)) {
+  assert.ok(data.some(({ value }) => value !== null), `${name}: has values`);
+  for (const [i, { year, value, source_url }] of data.entries()) {
+    assert.ok(i === 0 || year > data[i - 1].year, `${name} ${year}: years increase`);
+    if (value !== null) assert.match(source_url, /^https:/, `${name} ${year}: has a source`);
+  }
+}
+
+const offline = async () => { throw new Error("offline"); };
+const drawNarrative = async (fetchDeaths, fetchSeries = offline) => {
+  const boxes = {}, charts = {};
+  const document = {
+    readyState: "complete",
+    getElementById: (id) => ({ id, parentNode: boxes[id] ??= { textContent: "" } }),
+  };
   class Chart { constructor(canvas, config) { charts[canvas.id] = config.data; } }
+  const fetch = (url) => (url === "data/narrative.json" ? fetchSeries() : fetchDeaths());
   load(["data.js", "narrative.js"], { document, Chart, fetch });
   await sleep(SETTLE_MS);
-  log("drawNarrative.done", `charts=${Object.keys(charts).length} message=${box.textContent !== ""}`);
-  return { deaths: charts["chart-accidents"], message: box.textContent };
+  const messages = seriesKeys.map((key) => boxes[`chart-${key}`]?.textContent);
+  log("drawNarrative.done", `charts=${Object.keys(charts).length} messages=${messages.filter(Boolean).length}`);
+  return { charts, messages, deaths: charts["chart-accidents"], message: boxes["chart-accidents"].textContent };
 };
 
 const killed = { dataset: "tran_sf_railvi", accident: "TOTAL", victim: "KIL", pers_cat: "TOTAL", year: FIRST_YEAR, value: 5 };
@@ -44,9 +61,38 @@ const drawn = await drawNarrative(async () => Response.json({ rows }));
 assert.deepEqual([...drawn.deaths.labels], [String(FIRST_YEAR), String(LAST_YEAR)]);
 assert.deepEqual([...drawn.deaths.datasets[0].data], [5, 7]);
 assert.equal(drawn.message, "");
+assert.equal(Object.keys(drawn.charts).length, 1, "without series only the deaths are drawn");
+for (const message of drawn.messages) assert.match(message, /No se han podido cargar/);
+
+const NULL_YEAR = FIRST_YEAR + 1;
+const ABSENT_YEAR = NULL_YEAR + 1;
+const END_YEAR = ABSENT_YEAR + 1;
+const stub = structuredClone(published);
+const stubValues = seriesKeys.flatMap((key) => stub[key].series.map((series, i) => {
+  series.data = [
+    { year: FIRST_YEAR - 1, value: null },
+    { year: FIRST_YEAR, value: i },
+    { year: NULL_YEAR, value: null },
+    { year: END_YEAR, value: i + 1 },
+  ];
+  return [i, null, null, i + 1];
+}));
+const drawStub = () => drawNarrative(offline, async () => Response.json(stub));
+const stubbed = await drawStub();
+const drawnSeries = seriesKeys.map((key) => stubbed.charts[`chart-${key}`]);
+const stubYears = [FIRST_YEAR, NULL_YEAR, ABSENT_YEAR, END_YEAR].map(String);
+log("series.drawn", `charts=${drawnSeries.length} series=${stubValues.length}`);
+for (const { labels } of drawnSeries) assert.deepEqual([...labels], stubYears);
+assert.deepEqual(drawnSeries.flatMap(({ datasets }) => datasets.map(({ data }) => [...data])), stubValues);
+assert.deepEqual(stubbed.messages, seriesKeys.map(() => ""));
+assert.match(stubbed.message, /No se han podido cargar/, "the deaths fail on their own");
+
+for (const key of seriesKeys) stub[key].series.reverse();
+const reordered = await drawStub();
+assert.deepEqual(structuredClone(reordered.charts), structuredClone(stubbed.charts), "series are found by name");
 
 const failures = {
-  "network error": async () => { throw new Error("offline"); },
+  "network error": offline,
   "HTTP error": async () => new Response("", { status: NOT_FOUND }),
   "no matching row": async () => Response.json({ rows: [] }),
 };

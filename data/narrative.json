@@ -1,0 +1,271 @@
+{
+ "punctuality": {
+  "title": "Puntualidad de los trenes de Renfe",
+  "unit": "% de trenes",
+  "definition": "Cada serie usa su producto y su umbral; no deben unirse en una sola linea sin decirlo.",
+  "series": [
+   {
+    "name": "Renfe AVE y Larga Distancia, menos de 5 minutos",
+    "definition": "Llegada a destino con menos de 5 min de retraso, todas las causas, sin trenes turisticos, historicos ni tematicos. Porcentaje calculado con los recuentos del panel (campo \"Puntualidad < 5min\" / \"Circulaciones Realizadas\"). El rotulo visible del panel solo se comprobo por prensa para 2025; 2019-2023 estan en su modelo de datos.",
+    "data": [
+     { "year": 2015, "value": null, "source_name": null, "source_url": null },
+     { "year": 2016, "value": null, "source_name": null, "source_url": null },
+     { "year": 2017, "value": null, "source_name": null, "source_url": null },
+     { "year": 2018, "value": null, "source_name": null, "source_url": null },
+     { "year": 2019, "value": 82.8, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" },
+     { "year": 2020, "value": 85, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" },
+     { "year": 2021, "value": 82.8, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" },
+     { "year": 2022, "value": 77.1, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" },
+     { "year": 2023, "value": 70.1, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" },
+     { "year": 2024, "value": 71.5, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" },
+     { "year": 2025, "value": 68.8, "source_name": "Renfe, panel publico de puntualidad AVE y Larga Distancia (modelo de datos del panel)", "source_url": "https://grupo.renfe.com/es/es/gobierno-y-transparencia/puntualidad-en-los-servicios/ave-larga-distancia" }
+    ]
+   }
+  ]
+ },
+ "investment": {
+  "title": "Gasto en mantenimiento, renovacion y mejora por km de linea",
+  "unit": "euros por km de linea",
+  "definition": "Mantenimiento + renovacion + mejora de la red existente por km de linea (no por km de via, y no solo mantenimiento), sin construccion nueva. 2018-2022 del 9.o informe; 2015-2017 del 7.o, anterior a revisiones (2018 pasa de 65.545 a 67.429 en Espana).",
+  "series": [
+   {
+    "name": "Espana",
+    "definition": "Mantenimiento + renovacion + mejora de la red existente por km de linea (no por km de via, y no solo mantenimiento), sin construccion nueva. El valor de 2021 es anomalo: Eurostat da 784,9 M EUR solo de mantenimiento ese ano, mas de lo que implica esta cifra.",
+    "data": [
+     { "year": 2015, "value": 69825, "source_name": "Comision Europea, 7.o informe RMMS (2021), datos de la figura 14", "source_url": "https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx" },
+     { "year": 2016, "value": 64201, "source_name": "Comision Europea, 7.o informe RMMS (2021), datos de la figura 14", "source_url": "https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx" },
+     { "year": 2017, "value": 78955, "source_name": "Comision Europea, 7.o informe RMMS (2021), datos de la figura 14", "source_url": "https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx" },
+     { "year": 2018, "value": 67429, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2019, "value": 84451, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2020, "value": 85062, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2021, "value": 29138, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2022, "value": 95857, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" }
+    ]
+   },
+   {
+    "name": "Media UE-27",
+    "definition": "Mantenimiento + renovacion + mejora de la red existente por km de linea (no por km de via, y no solo mantenimiento), sin construccion nueva.",
+    "data": [
+     { "year": 2015, "value": 142958, "source_name": "Comision Europea, 7.o informe RMMS (2021), datos de la figura 14", "source_url": "https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx" },
+     { "year": 2016, "value": 142634, "source_name": "Comision Europea, 7.o informe RMMS (2021), datos de la figura 14", "source_url": "https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx" },
+     { "year": 2017, "value": 139603, "source_name": "Comision Europea, 7.o informe RMMS (2021), datos de la figura 14", "source_url": "https://transport.ec.europa.eu/document/download/853d9125-9d63-4bcd-8fcc-08a2ed2bd1e3_en?filename=2021-7th-rmms-report-package-data-and-figures.xlsx" },
+     { "year": 2018, "value": 151743, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2019, "value": 158026, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2020, "value": 164593, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2021, "value": 176599, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" },
+     { "year": 2022, "value": 191092, "source_name": "Comision Europea, 9.o informe RMMS (2025), datos de la figura 15", "source_url": "https://transport.ec.europa.eu/document/download/0eb4541a-96f8-469d-a5ce-e0802a7f5bc1_en?filename=9th%20RMMS%20package%20data%20and%20figures.xlsx" }
+    ]
+   }
+  ]
+ },
+ "network": {
+  "title": "Longitud de la red ferroviaria",
+  "unit": "km de linea",
+  "definition": "Tres ambitos distintos; no unir sin marcar el corte.",
+  "series": [
+   {
+    "name": "Red de Renfe (ancho iberico y, desde 1992, AVE)",
+    "definition": "Lineas de Renfe. No incluye FEVE, ferrocarriles autonomicos ni companias de via estrecha.",
+    "data": [
+     { "year": 1941, "value": 12791, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1942, "value": 12791, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1943, "value": 12798, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1944, "value": 12798, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1945, "value": 12798, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1946, "value": 12798, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1947, "value": 12819, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1948, "value": 12819, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1949, "value": 12934, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1950, "value": 12948, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1951, "value": 12948, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1952, "value": 13089, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1953, "value": 13089, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1954, "value": 13134, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1955, "value": 13145, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1956, "value": 13133, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1957, "value": 13314, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1958, "value": 13433, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1959, "value": 13444, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1960, "value": 13444, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1961, "value": 13435, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1962, "value": 13436, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1963, "value": 13407, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1964, "value": 13475, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1965, "value": 13404, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1966, "value": 13405, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1967, "value": 13410, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1968, "value": 13687, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1969, "value": 13691, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1970, "value": 13668, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1971, "value": 13495, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1972, "value": 13523, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1973, "value": 13415, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1974, "value": 13432, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1975, "value": 13497, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1976, "value": 13509, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1977, "value": 13540, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1978, "value": 13533, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1979, "value": 13531, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1980, "value": 13542, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1981, "value": 13543, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1982, "value": 13572, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1983, "value": 13573, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1984, "value": 13575, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1985, "value": 12710, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1986, "value": 12720, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1987, "value": 12684, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1988, "value": 12550, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1989, "value": 12565, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1990, "value": 12560, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1991, "value": 12570, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1992, "value": 13041, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1993, "value": 12601, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1994, "value": 12646, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1995, "value": 12280, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1996, "value": 12284, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1997, "value": 12303, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1998, "value": 12319, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" },
+     { "year": 1999, "value": 12319, "source_name": "Fundacion de los Ferrocarriles Espanoles, FerroEstad", "source_url": "https://www.docutren.com/EstadisticasHistoricas/ferroestad/renfe00.asp" }
+    ]
+   },
+   {
+    "name": "Red Adif (iberico, estandar, mixto y metrico)",
+    "definition": "Lineas gestionadas por Adif y Adif AV, incluida la red metrica (antes FEVE).",
+    "data": [
+     { "year": 2004, "value": 13947, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2005, "value": 13944, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2006, "value": 14371, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2007, "value": 14634, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2008, "value": 14735, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2009, "value": 14737, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2010, "value": 15383, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2011, "value": 15467, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2012, "value": 15310, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2013, "value": 15268, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2014, "value": 15279, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2015, "value": 15384, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2016, "value": 15327, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2017, "value": 15302, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2018, "value": 15289, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2019, "value": 15373, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2020, "value": 15465, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2021, "value": 15596, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2022, "value": 15820, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2023, "value": 15649, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" },
+     { "year": 2024, "value": 15654, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 1.2", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/1.2.-evolucion-de-la-red.xlsx" }
+    ]
+   }
+  ]
+ },
+ "passengers": {
+  "title": "Viajeros de ferrocarril por tipo de servicio",
+  "unit": "millones de viajeros",
+  "definition": "Observatorio del Ferrocarril en Espana, edicion 2024. No incluye FGC, Euskotren, FGV ni metros.",
+  "series": [
+   {
+    "name": "Cercanias (Renfe, ancho iberico)",
+    "definition": "Viajeros de los nucleos de Cercanias de Renfe en ancho iberico.",
+    "data": [
+     { "year": 2005, "value": 458.091, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2006, "value": 466.582, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2007, "value": 456.673, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2008, "value": 443.669, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2009, "value": 411.298, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2010, "value": 400.04, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2011, "value": 412.482, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2012, "value": 409.835, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2013, "value": 402.115, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2014, "value": 397.903, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2015, "value": 396.636, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2016, "value": 402.307, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2017, "value": 417.288, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2018, "value": 434.453, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2019, "value": 437.131, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2020, "value": 234.744, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2021, "value": 279.508, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2022, "value": 367.836, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2023, "value": 435.225, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" },
+     { "year": 2024, "value": 442.166, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.1.-datos-basicos-cercanias-ancho-iberico.xlsx" }
+    ]
+   },
+   {
+    "name": "Cercanias (Renfe, ancho metrico)",
+    "definition": "Antigua FEVE.",
+    "data": [
+     { "year": 2005, "value": 11.952, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2006, "value": 10.856, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2007, "value": 10.54, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2008, "value": 9.966, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2009, "value": 9.233, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2010, "value": 8.846, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2011, "value": 8.471, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2012, "value": 8.046, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2013, "value": 7.546, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2014, "value": 7.418, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2015, "value": 7.112, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2016, "value": 6.602, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2017, "value": 6.362, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2018, "value": 6.13, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2019, "value": 6.047, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2020, "value": 4.032, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2021, "value": 4.583, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2022, "value": 5.089, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2023, "value": 6.771, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" },
+     { "year": 2024, "value": 5.947, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.2.6", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.2.6.-datos-basicos-cercanias-ancho-metrico.xlsx" }
+    ]
+   },
+   {
+    "name": "Media Distancia (convencional, Avant y ancho metrico)",
+    "definition": "Total de Renfe en media distancia.",
+    "data": [
+     { "year": 2005, "value": 30.119, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2006, "value": 31.998, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2007, "value": 31.753, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2008, "value": 33.285, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2009, "value": 32.706, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2010, "value": 31.933, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2011, "value": 32.99, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2012, "value": 31.916, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2013, "value": 30.792, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2014, "value": 29.964, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2015, "value": 30.645, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2016, "value": 30.628, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2017, "value": 31.327, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2018, "value": 32.868, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2019, "value": 33.134, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2020, "value": 14.748, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2021, "value": 19.939, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2022, "value": 34.438, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2023, "value": 50.422, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" },
+     { "year": 2024, "value": 52.089, "source_name": "Observatorio del Ferrocarril en Espana 2024, tabla 2.2.1.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/transporte-terrestre/estadisticas_estudios_informes/estadisticas/sector_empresarial_ferroviario-2021-2024/2.2.1.1.-datos-basicos-md.xlsx" }
+    ]
+   },
+   {
+    "name": "Larga Distancia y AVE (todos los operadores)",
+    "definition": "Larga distancia convencional y alta velocidad comercial. Desde 2021 incluye a Ouigo e Iryo; antes solo Renfe.",
+    "data": [
+     { "year": 2005, "value": 17.701, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2006, "value": 18.231, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2007, "value": 18.596, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2008, "value": 23.256, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2009, "value": 23.127, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2010, "value": 22.207, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2011, "value": 23.025, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2012, "value": 22.349, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2013, "value": 25.595, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2014, "value": 29.607, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2015, "value": 30.78, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2016, "value": 31.792, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2017, "value": 32.874, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2018, "value": 33.606, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2019, "value": 34.519, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2020, "value": 11.885, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2021, "value": 20.022, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2022, "value": 33.195, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2023, "value": 42.036, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" },
+     { "year": 2024, "value": 48.895, "source_name": "Observatorio del Ferrocarril en Espana 2024, apartado 2.1", "source_url": "https://cdn.transportes.gob.es/portal-web-transportes/ferroviario/observatorio/ofe_2024.pdf" }
+    ]
+   }
+  ]
+ }
+}
