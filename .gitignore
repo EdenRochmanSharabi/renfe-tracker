@@ -4,3 +4,4 @@ node_modules
 .env.local
 data/rail-spain.geojson
 __pycache__/
+.venv/
