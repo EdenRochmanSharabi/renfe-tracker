@@ -1,5 +1,6 @@
 // Offline check of the regional, stats and context recorders (stubbed)
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
 process.env.CRON_SECRET = "test-secret";
 const { default: handler } = await import("../api/record.js");
 
@@ -12,6 +13,8 @@ const SERVER_ERROR = 500;
 const FEED_DOWN = 503;
 const BAD_GATEWAY = 502;
 const READ_ATTEMPTS = 3;
+const RECENT_ALERT_S = 7200;
+const STALE_ALERTS_S = 3600;
 const WEATHER = "api.open-meteo.com";
 const GITHUB = "https://api.github.com/";
 
@@ -20,9 +23,10 @@ const atMinute = (minute) => RealDate.parse("2027-01-01T10:00:00Z") + minute * M
 let now = atMinute(0);
 globalThis.Date = class extends RealDate {
   constructor(...args) { super(...(args.length ? args : [now])); }
+  static now() { return now; }
 };
 
-let requests = [], rawStatus = OK, trains = [], weatherFailures = 0, feeds = null;
+let requests = [], rawStatus = OK, trains = [], weatherFailures = 0, feeds = null, regionalAlerts = null;
 globalThis.fetch = async (url, options = {}) => {
   requests.push({ url, ...options });
   if (options.method === "PUT") return Response.json({});
@@ -37,6 +41,7 @@ globalThis.fetch = async (url, options = {}) => {
     if (weatherFailures-- % 2) throw new TypeError("fetch failed");
     return Response.json({}, { status: FEED_DOWN });
   }
+  if (regionalAlerts && /service-alerts|euskotren_alerts|alerts-gtfs/.test(url)) return new Response(regionalAlerts);
   return Response.json({ results: [] });
 };
 
@@ -63,6 +68,22 @@ for (let offset = 0; offset < CRON_STEP_MINUTES; offset++) {
   }
   assert.equal(asked, ET_RUNS_PER_HOUR, `Euskotren requests per hour at cron offset ${offset}`);
 }
+
+const HEADER_ONLY = Buffer.from("0a0d0a03322e301000188cb1cfd906", "hex");
+const ONE_ALERT = Buffer.concat([HEADER_ONLY, Buffer.from("12030a0141", "hex")]);
+const ALERT_KEYS = ["mb_al", "et_al", "fgc_al"];
+const regional = async (minute, feed) => {
+  now = atMinute(minute);
+  regionalAlerts = feed;
+  const { body } = await call("regional");
+  return { keys: ALERT_KEYS.filter((k) => k in written()[0]), failed: ALERT_KEYS.filter((k) => body.errors.some((e) => e.startsWith(k + ":"))) };
+};
+assert.deepEqual(await regional(0, HEADER_ONLY), { keys: [], failed: [] }, "an empty alerts feed is neither a key nor an error");
+assert.deepEqual(await regional(0, Buffer.from("<html>")), { keys: [], failed: ALERT_KEYS });
+assert.deepEqual(await regional(0, ONE_ALERT), { keys: ALERT_KEYS, failed: [] });
+assert.deepEqual(gunzipSync(Buffer.from(written()[0].fgc_al, "base64")), ONE_ALERT);
+assert.deepEqual(await regional(CRON_STEP_MINUTES, ONE_ALERT), { keys: [], failed: [] }, "alerts are read once per quarter hour");
+now = atMinute(MINUTES_PER_HOUR - 1);
 
 trains = [{ codComercial: "1", ultRetraso: "3", codOrigen: "a", codDestino: "b" }];
 const good = await call("stats");
@@ -136,6 +157,22 @@ assert.deepEqual(written()[0].v, [
 
 await call("context");
 assert.deepEqual(written().find((f) => f.a).a, [["AVISO_1", "1798547400", null, 3, "aviso", ["10T0007C3"]]]);
+
+const nowS = now / 1000;
+const recentStart = nowS - RECENT_ALERT_S;
+const alert = (id, start, end) => ({ id, alert: { activePeriod: [{ start: String(start), end }],
+  informedEntity: [{ routeId: "10T0007C3" }, { stopId: "12006" }], descriptionText: { translation: [{ text: id }] } } });
+const alertsFeed = (entity, age = 0) => ({ header: { timestamp: String(nowS - age) }, entity });
+const incidents = [alert("OLD", recentStart - 1), alert("RECENT", recentStart, String(nowS)), { id: "BARE", alert: {} }];
+feeds["alerts.json"] = alertsFeed(incidents);
+await call("cercanias");
+assert.deepEqual(written()[0].al, ["OLD", "RECENT", "BARE"]);
+assert.deepEqual(written()[0].an, [["RECENT", recentStart, nowS, "RECENT", ["10T0007C3"], ["12006"]], ["BARE", null, null, "", [], []]]);
+for (const broken of [undefined, alertsFeed([null]), alertsFeed(incidents, STALE_ALERTS_S + 1)]) {
+  feeds["alerts.json"] = broken;
+  assert.equal((await call("cercanias")).body.saved, 3, "no alerts must not lose the vehicles");
+  assert.deepEqual(Object.keys(written()[0]), ["f", "v"]);
+}
 
 delete feeds["trip_updates.json"];
 assert.equal((await call("cercanias")).body.saved, 3, "no trip updates must not lose the vehicles");
