@@ -1,21 +1,24 @@
 # State
 
 ## Now
-Recording works again and the bug fixes are deployed (BITACORA.md). The four historical charts draw official series from `data/narrative.json`.
+Recording works again. Renfe dropped the `delay` of Cercanias during the outage, so captures since 2026-12-29 15:01 UTC hold none. It can be computed from the expected arrival and Renfe's GTFS timetable (437 of 438 live trips match). In progress, not deployed:
+- recorders: save trip id, expected arrival, platform, position time and the routes of each alert;
+- daily archive of the timetables, the new columns in the partitions, a daily check of empty fields;
+- text under 11 px on the site; a study of new live sources.
 
 ## Generated
 Last capture on the `data` branch:
 <!-- render:last_capture -->
-2026-12-29T15:29:08Z extra 2026-12-29 15-29
+2026-12-29T15:51:08Z extra 2026-12-29 15-51
 <!-- /render:last_capture -->
 
 Last run of each workflow:
 <!-- render:workflows -->
 backup-data: success 2026-12-27T10:58:10Z
 build-db: failure 2026-12-28T18:58:11Z
-ci: success 2026-12-29T15:18:05Z
+ci: success 2026-12-29T15:50:53Z
 prune-data: success 2026-12-27T16:57:53Z
-update-charts: success 2026-12-28T17:40:50Z
+update-charts: success 2026-12-29T15:43:52Z
 validate-data: failure 2026-12-29T15:19:26Z
 <!-- /render:workflows -->
 
@@ -25,9 +28,9 @@ dispatcher ok
 <!-- /render:dispatcher -->
 
 ## Pending from the owner
-- Replace the `GH_TOKEN`, which was pasted in a chat: regenerate it, save it in Vercel Production and redeploy.
-- Turn on the failure notifications of the cron-job.org jobs.
-- Watch the Upstash quota: the Redis snapshots will roughly double.
+- Create a new `GH_TOKEN` (the present one was pasted in a chat), save it in Vercel Production, redeploy, then delete the old one.
+- Turn on the failure notifications of the cron-job.org jobs. Watch the Upstash quota.
+- Choose which new sources to record.
 
 ## Open
 - The text "La paradoja del AVE" on the home page has not been checked against any source.
@@ -37,4 +40,4 @@ dispatcher ok
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-Check the hourly jobs and the 5-minute Redis samples over a full day, then close the issues of the outage.
+Deploy the recorders, then make the Cercanias charts and summary use the computed delay.

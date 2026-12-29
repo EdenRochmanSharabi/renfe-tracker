@@ -15,7 +15,7 @@ Each default export is `handler(req, res)`: checks `x-cron-secret`, fetches one 
 | `record-regional.js` | Metro Bilbao, Euskotren and FGC, one file per capture | writes: new file; after: nothing |
 | `record-env.js` | AEMET, IGN, NOAA and Copernicus context, one file per capture | writes: new file; after: nothing |
 | `record-schedule.js` | planned timetable of the running trains, one file per hour | writes: new file; after: nothing |
-| `record-context.js` | `getWeather` (0.5 degree grid) and `getAlerts` (Renfe alerts, cancellations), one file each per hour | writes: two new files; after: nothing |
+| `record-context.js` | `getWeather` (0.5 degree grid) and `getAlerts` (Renfe alerts, cancellations), one file each per hour; `read` tries each source up to 3 times and logs the cause | writes: two new files; after: nothing |
 
 ## api (`api/`)
 Checks of `fleet.js`, `history.js` and the dashboard script: `scripts/test-api.mjs`.
@@ -51,7 +51,7 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `build-history-snapshot.mjs` | builds `data/history-snapshot.json` from the `data` branch | by hand |
 | `build-rail-geometry.js` | builds `data/rail-network.json` from OpenStreetMap | `npm run build:rail` |
 | `test-dispatcher.mjs` | check of `api/record.js` | `ci.yml` |
-| `test-recorders.mjs` | check of the regional and stats recorders | `ci.yml` |
+| `test-recorders.mjs` | check of the regional, stats and context recorders | `ci.yml` |
 | `test-api.mjs` | check of the Redis gate, the cache headers and the dashboard refresh | `ci.yml` |
 | `test-web.mjs` | check of the historical charts, `data/narrative.json` and the station names of the map | `ci.yml` |
 | `report-issue.sh` | comments on the open issue with the same title, or creates it | every scheduled workflow |
