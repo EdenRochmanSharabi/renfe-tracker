@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS ld_position (
   pos_ts TIMESTAMP CHECK (pos_ts BETWEEN '2026-09-01' AND '2100-01-01'),
   stock VARCHAR,
   product INTEGER CHECK (product > 0),
+  feed_p VARCHAR,
   PRIMARY KEY (ts, train)
 );
 CREATE TABLE IF NOT EXISTS ld_vehicle (               -- GTFS-RT vehicle_positions_LD: no unique vehicle key per capture, so seq is the key
@@ -143,6 +144,11 @@ CREATE TABLE IF NOT EXISTS cercanias_position (
   status SMALLINT CHECK (status IN (0, 1, 2)),
   stop_id VARCHAR,
   delay_s INTEGER CHECK (delay_s BETWEEN -43200 AND 43200),  -- unwrapped: the feed wraps it mod 86400 around midnight
+  trip_id VARCHAR,
+  arrival_ts TIMESTAMP CHECK (arrival_ts BETWEEN '2026-09-01' AND '2100-01-01'),
+  arrival_stop_id VARCHAR,
+  platform VARCHAR,
+  pos_ts TIMESTAMP CHECK (pos_ts BETWEEN '2026-09-01' AND '2100-01-01'),
   PRIMARY KEY (ts, vehicle)
 );
 
@@ -238,6 +244,14 @@ CREATE TABLE IF NOT EXISTS alert (                    -- the same alert id can a
   text VARCHAR,
   PRIMARY KEY (ts, alert_id, n_entities)
 );
+CREATE TABLE IF NOT EXISTS alert_route (
+  ts TIMESTAMP NOT NULL,
+  alert_id VARCHAR NOT NULL,
+  n_entities INTEGER NOT NULL,
+  route_id VARCHAR NOT NULL,
+  PRIMARY KEY (ts, alert_id, n_entities, route_id),
+  FOREIGN KEY (ts, alert_id, n_entities) REFERENCES alert (ts, alert_id, n_entities)
+);
 CREATE TABLE IF NOT EXISTS cancellation (
   ts TIMESTAMP NOT NULL REFERENCES cap_alerts (ts),
   trip_id VARCHAR NOT NULL,
@@ -322,6 +336,7 @@ INSERT OR REPLACE INTO meta_table VALUES
   ('ems_country', 'env ems', 'countries of each EMS activation'),
   ('schedule_stop', 'schedule tr', 'planned timetable of the trains running now, hourly'),
   ('alert', 'alerts a', 'Renfe GTFS-RT service alerts, hourly'),
+  ('alert_route', 'alerts a', 'routes each service alert affects'),
   ('cancellation', 'alerts c, cl', 'cancelled trip ids, hourly'),
   ('gps_position', 'gps p', 'long-distance positions, every 5 min'),
   ('gps_route', 'gps o, r, s', 'origin and destination station of each train seen that day'),
@@ -388,6 +403,7 @@ INSERT OR REPLACE INTO meta_column VALUES
   ('ld_position', 'pos_ts', 'UTC', 'time of the position fix'),
   ('ld_position', 'stock', NULL, 'rolling stock identifier (mat)'),
   ('ld_position', 'product', NULL, 'product code (codProduct)'),
+  ('ld_position', 'feed_p', NULL, 'field p of the visor feed as published, meaning unknown (values 0 to 4 seen); NULL in captures that did not record it'),
   ('ld_vehicle', 'ts', 'UTC', 'capture'),
   ('ld_vehicle', 'seq', NULL, 'position of the entity in the feed (1-based)'),
   ('ld_vehicle', 'vehicle_id', NULL, 'GTFS-RT vehicle id'),
@@ -430,6 +446,11 @@ INSERT OR REPLACE INTO meta_column VALUES
   ('cercanias_position', 'status', NULL, '0 STOPPED_AT, 1 INCOMING_AT, 2 IN_TRANSIT_TO'),
   ('cercanias_position', 'stop_id', NULL, 'GTFS stop id'),
   ('cercanias_position', 'delay_s', 'seconds', 'trip delay, unwrapped from the mod 86400 wrap; NULL without a trip update'),
+  ('cercanias_position', 'trip_id', NULL, 'GTFS trip id; with arrival_stop_id it finds the planned arrival in the Cercanias timetable'),
+  ('cercanias_position', 'arrival_ts', 'UTC', 'expected arrival at arrival_stop_id; NULL without a trip update'),
+  ('cercanias_position', 'arrival_stop_id', NULL, 'GTFS stop id arrival_ts belongs to; it can differ from stop_id'),
+  ('cercanias_position', 'platform', NULL, 'platform in the vehicle label; NULL when the label gives none'),
+  ('cercanias_position', 'pos_ts', 'UTC', 'time of the position fix'),
   ('fgc_position', 'ts', 'UTC', 'capture'),
   ('fgc_position', 'seq', NULL, 'position of the record in the feed (1-based)'),
   ('fgc_position', 'unit', NULL, 'train unit id (ut); NULL when the feed gives none'),
@@ -485,6 +506,10 @@ INSERT OR REPLACE INTO meta_column VALUES
   ('alert', 'start_ts', 'UTC', 'start of the first active period'),
   ('alert', 'end_ts', 'UTC', 'end of the first active period'),
   ('alert', 'text', NULL, 'description text'),
+  ('alert_route', 'ts', 'UTC', 'capture'),
+  ('alert_route', 'alert_id', NULL, 'GTFS-RT alert id'),
+  ('alert_route', 'n_entities', 'entities', 'number of informed entities, part of the key of the alert'),
+  ('alert_route', 'route_id', NULL, 'GTFS route id'),
   ('cancellation', 'ts', 'UTC', 'capture'),
   ('cancellation', 'trip_id', NULL, 'cancelled GTFS trip id'),
   ('cancellation', 'feed', NULL, 'all (every operator) or ld (long distance)'),
@@ -519,12 +544,12 @@ INSERT OR REPLACE INTO meta_column VALUES
 
 -- Public API (rules 6, 9): explicit column lists, surrogate ids resolved to codes. federate.py unions these views across partitions.
 -- DuckDB views are read-only (no INSTEAD OF triggers, no updatable views); writes go through ingest.py to the base tables.
-CREATE OR REPLACE VIEW v_ld_position AS SELECT t.ts, r.code AS train_id, t.lat, t.lon, t.delay_min, t.prev_station, t.next_station, t.next_arrival, t.pos_ts, t.stock, t.product FROM ld_position t JOIN train r ON r.id = t.train;
+CREATE OR REPLACE VIEW v_ld_position AS SELECT t.ts, r.code AS train_id, t.lat, t.lon, t.delay_min, t.prev_station, t.next_station, t.next_arrival, t.pos_ts, t.stock, t.product, t.feed_p FROM ld_position t JOIN train r ON r.id = t.train;
 CREATE OR REPLACE VIEW v_ld_vehicle AS SELECT ts, seq, vehicle_id, status, stop_id FROM ld_vehicle;
 CREATE OR REPLACE VIEW v_ld_trip_update AS SELECT ts, seq, trip_id, stop_id, delay_s, arrival_ts FROM ld_trip_update;
 CREATE OR REPLACE VIEW v_weather_point AS SELECT ts, lat, lon, temperature_2m, precipitation, wind_speed_10m, wind_gusts_10m, visibility, weather_code FROM weather_point;
 CREATE OR REPLACE VIEW v_weather_grid AS SELECT ts, lat, lon, temperature_2m, precipitation, snowfall, wind_speed_10m, wind_gusts_10m, visibility, weather_code, cloud_cover, pressure_msl, relative_humidity_2m, soil_moisture_0_to_1cm, is_day FROM weather_grid;
-CREATE OR REPLACE VIEW v_cercanias_position AS SELECT t.ts, v.code AS vehicle_id, v.line, t.lat, t.lon, t.status, t.stop_id, t.delay_s FROM cercanias_position t JOIN cercanias_vehicle v ON v.id = t.vehicle;
+CREATE OR REPLACE VIEW v_cercanias_position AS SELECT t.ts, v.code AS vehicle_id, v.line, t.lat, t.lon, t.status, t.stop_id, t.delay_s, t.trip_id, t.arrival_ts, t.arrival_stop_id, t.platform, t.pos_ts FROM cercanias_position t JOIN cercanias_vehicle v ON v.id = t.vehicle;
 CREATE OR REPLACE VIEW v_fgc_position AS SELECT ts, seq, unit, line, lat, lon, direction, origin, destination, on_time, occupancy FROM fgc_position;
 CREATE OR REPLACE VIEW v_regional_pb AS SELECT ts, feed, gz FROM regional_pb;
 CREATE OR REPLACE VIEW v_aemet_warning AS SELECT ts, cap_file, level, phenomenon, zone, validity FROM aemet_warning;
@@ -535,6 +560,7 @@ CREATE OR REPLACE VIEW v_ems_activation AS SELECT ts, code, name, event_ts, last
 CREATE OR REPLACE VIEW v_ems_country AS SELECT ts, code, country FROM ems_country;
 CREATE OR REPLACE VIEW v_schedule_stop AS SELECT t.ts, r.code AS train_id, t.seq, t.station, t.arrival, t.departure FROM schedule_stop t JOIN train r ON r.id = t.train;
 CREATE OR REPLACE VIEW v_alert AS SELECT ts, alert_id, n_entities, start_ts, end_ts, text FROM alert;
+CREATE OR REPLACE VIEW v_alert_route AS SELECT ts, alert_id, n_entities, route_id FROM alert_route;
 CREATE OR REPLACE VIEW v_cancellation AS SELECT ts, trip_id, feed FROM cancellation;
 CREATE OR REPLACE VIEW v_gps_position AS SELECT t.ts, r.code AS train_id, t.lat, t.lon, t.delay_min, g.origin, g.destination FROM gps_position t JOIN train r ON r.id = t.train JOIN cap_gps c ON c.ts = t.ts LEFT JOIN gps_route g ON g.source_path = c.source_path AND g.train = t.train;
 CREATE OR REPLACE VIEW v_stats_snapshot AS SELECT ts, total, delayed, avg_delay_min, max_delay_min, pct_delayed FROM stats_snapshot;

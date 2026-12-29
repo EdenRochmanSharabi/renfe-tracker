@@ -17,11 +17,11 @@ JSON and compares checksums. Partitions are immutable once published. The JSON s
 | `ld_position` | long-distance train per minute | `extra` tr |
 | `ld_vehicle`, `ld_trip_update` | GTFS-RT LD entity per capture | `extra` v, u |
 | `weather_point`, `weather_grid` | Open-Meteo point every 15 min / 0.5 degree cell every hour | `extra` w, `weather` |
-| `cercanias_position` | Cercanias vehicle per 5 min, delay unwrapped | `cercanias` v |
+| `cercanias_position` | Cercanias vehicle per 5 min: delay unwrapped, trip id, expected arrival and its stop, platform | `cercanias` v |
 | `fgc_position`, `regional_pb` | FGC train per 5 min; Metro Bilbao and Euskotren protobuf (gzip BLOB) | `regional` |
 | `aemet_warning`, `earthquake`, `kp`, `swpc_alert`, `ems_activation`, `ems_country` | environmental context per 15 min | `env` |
 | `schedule_stop` | planned stop of a running train, hourly | `schedule` |
-| `alert`, `cancellation` | Renfe service alert and cancelled trip, hourly | `alerts` |
+| `alert`, `alert_route`, `cancellation` | Renfe service alert, route it affects and cancelled trip, hourly | `alerts` |
 | `gps_position`, `gps_route` | long-distance position per 5 min and the route of each train that day | `gps`, `gps-night` |
 | `stats_snapshot`, `stats_route` | fleet delay summary per 5 min and per route per hour | `stats` |
 | `station` | Renfe station code (replicated in every partition) | `static/renfe_estaciones.csv` |
@@ -34,6 +34,12 @@ degrees, NULL means the feed gave no value (recorder sentinels like `''`, `0`, `
 The public API is the `v_*` views: explicit column lists, surrogate ids resolved to codes (`train_id`,
 `vehicle_id`), so a new base column changes no view.
 
+Renfe removed the delay from the Cercanias trip updates between 2026-12-18 and 2026-12-29, so `delay_s` is NULL since
+2026-12-29. The delay is `arrival_ts` minus the planned arrival of `trip_id` at `arrival_stop_id` (not `stop_id`, which
+can be another stop) in the timetable then in force. `archive-timetable.sh` keeps every version of both timetables in
+the release `timetables` (`archive-timetables.yml`, daily), named `NAME-DATE-HASH.zip`: DATE is the UTC day the version
+was first seen, HASH the start of the sha256 of its contents, because Renfe's servers zip the same files into different bytes.
+
 ## Query
 
 ```bash
@@ -42,7 +48,8 @@ gh release download db-2026-11 -p '*.duckdb.zst' -D parts && zstd -d --rm parts/
 python3 scripts/db/federate.py 'parts/*.duckdb' "SELECT ts::DATE AS day, max(delay_min) FROM v_ld_position GROUP BY 1 ORDER BY 1"
 ```
 
-`federate.py` attaches every partition (365 files attach in 0.1 s) and unions the `v_*` views; from Python,
+`federate.py` attaches every partition (365 files attach in 0.1 s) and unions the `v_*` views by column name,
+with NULL where an older partition lacks a column; from Python,
 `from federate import attach; con = attach(duckdb.connect(), files)`. A single partition also opens directly with
 `duckdb parts/2026-11-05.duckdb`. The catalog answers questions about itself:
 
@@ -60,7 +67,9 @@ python3 scripts/db/test_codd.py parts/*.duckdb
 ```
 
 Ingest is idempotent (natural keys, `INSERT OR IGNORE`) and deterministic: a rebuild of the same day gives the same
-checksums, which is what `--verify` and the Sunday job rely on. It reads each file set once with `read_text`,
+checksums, which is what `--verify` and the Sunday job rely on. A partition published before a column or table was
+added keeps its layout: `--verify` compares it over the columns it has, and any value of the rebuild that it has no
+column for is a mismatch, so the JSON of that day is never pruned. New columns go at the end of a table. It reads each file set once with `read_text`,
 unnests it in SQL and inserts in key order; the constraints it checks before inserting are read from
 `duckdb_constraints()`, so `schema.sql` is the only place they are written. One day takes 3 to 4 s.
 

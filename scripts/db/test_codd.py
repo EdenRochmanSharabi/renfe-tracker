@@ -144,8 +144,8 @@ def rule12():  # bulk paths enforce the same constraints; a bad set inserts noth
     ts = q("SELECT ts FROM ld_position LIMIT 1")[0][0]
     n0 = q("SELECT count(*) FROM ld_position")[0][0]
     with tempfile.TemporaryDirectory() as d:
-        open(f"{d}/bad.csv", "w").write(f"{ts},999999998,40,-3,0,,,,,,\n{ts},999999997,99,-3,0,,,,,,\n")
-        raises(f"COPY ld_position FROM '{d}/bad.csv'", duckdb.ConstraintException)
+        open(f"{d}/bad.csv", "w").write(f"{ts},999999998,40,-3,0\n{ts},999999997,99,-3,0\n")
+        raises(f"COPY ld_position (ts, train, lat, lon, delay_min) FROM '{d}/bad.csv'", duckdb.ConstraintException)
     raises(f"INSERT INTO ld_position (ts, train, lat, lon, delay_min) VALUES ('{ts}', 1, 40, -3, 0), ('{ts}', 2, 40, -3, 9999)", duckdb.ConstraintException)
     assert q("SELECT count(*) FROM ld_position")[0][0] == n0, "a failed set insert left rows behind"
     raises("DELETE FROM cap_extra WHERE ts IN (SELECT ts FROM ld_position LIMIT 1)", duckdb.ConstraintException)

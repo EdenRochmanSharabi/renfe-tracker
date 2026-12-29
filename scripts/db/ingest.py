@@ -67,7 +67,7 @@ def extra(con):
     dim(con, "train", "code", f"SELECT nullif(r[1], '') AS code FROM ({ROWS.format(ts=TS, key='tr')})")
     load(con, "ld_position", f"""SELECT path, ts, d.id AS train, {DEG.format('r[2]')} AS lat, {DEG.format('r[3]')} AS lon, try_cast(r[4] AS INTEGER) AS delay_min,
         nullif(r[5], '') AS prev_station, nullif(r[6], '') AS next_station, {MAD.format("nullif(r[7], '')")} AS next_arrival, {EPOCH.format("nullif(r[8], '0')")} AS pos_ts,
-        nullif(r[9], '') AS stock, try_cast(nullif(r[10], '0') AS INTEGER) AS product FROM ({ROWS.format(ts=TS, key='tr')}) LEFT JOIN train d ON d.code = nullif(r[1], '')""")
+        nullif(r[9], '') AS stock, try_cast(nullif(r[10], '0') AS INTEGER) AS product, nullif(r[11], '') AS feed_p FROM ({ROWS.format(ts=TS, key='tr')}) LEFT JOIN train d ON d.code = nullif(r[1], '')""")
     load(con, "ld_vehicle", f"SELECT path, ts, i AS seq, nullif(r[1], '') AS vehicle_id, try_cast(r[2] AS SMALLINT) AS status, nullif(r[3], '') AS stop_id FROM ({SEQ.format(ts=TS, key='v')})")
     load(con, "ld_trip_update", f"""SELECT path, ts, i AS seq, nullif(r[1], '') AS trip_id, nullif(r[3], '') AS stop_id, try_cast(r[2] AS INTEGER) AS delay_s,
         {EPOCH.format("nullif(r[4], '')")} AS arrival_ts FROM ({SEQ.format(ts=TS, key='u')})""")
@@ -80,7 +80,8 @@ def cercanias(con):
     rows = ROWS.format(ts=TS, key="v")
     dim(con, "cercanias_vehicle", "code, line", f"SELECT nullif(r[1], '') AS code, nullif(r[2], '') AS line FROM ({rows})")
     load(con, "cercanias_position", f"""SELECT path, ts, d.id AS vehicle, {DEG.format('r[3]')} AS lat, {DEG.format('r[4]')} AS lon, try_cast(r[5] AS SMALLINT) AS status,
-        nullif(r[6], '') AS stop_id, ((try_cast(r[7] AS INTEGER) + 43200) % 86400 + 86400) % 86400 - 43200 AS delay_s
+        nullif(r[6], '') AS stop_id, ((try_cast(r[7] AS INTEGER) + 43200) % 86400 + 86400) % 86400 - 43200 AS delay_s,
+        nullif(r[8], '') AS trip_id, {EPOCH.format('r[9]')} AS arrival_ts, nullif(r[10], '') AS arrival_stop_id, nullif(r[11], '') AS platform, {EPOCH.format('r[12]')} AS pos_ts
         FROM ({rows}) LEFT JOIN cercanias_vehicle d ON d.code = nullif(r[1], '') AND d.line = nullif(r[2], '')""")  # positive modulo undoes the wrap
 
 def regional(con):
@@ -125,6 +126,8 @@ def alerts(con):
     capture(con, "cap_alerts", f", {EPOCH.format(F.replace('f', 'ts'))} AS feed_ts")
     load(con, "alert", f"""SELECT path, ts, nullif(r[1], '') AS alert_id, try_cast(r[4] AS INTEGER) AS n_entities, {EPOCH.format('r[2]')} AS start_ts, {EPOCH.format('r[3]')} AS end_ts,
         nullif(r[5], '') AS text FROM ({ROWS.format(ts=TS, key='a')})""")
+    load(con, "alert_route", f"""SELECT path, ts, nullif(r[1], '') AS alert_id, try_cast(r[4] AS INTEGER) AS n_entities, unnest(json_transform(r[6], '["VARCHAR"]')) AS route_id
+        FROM ({ROWS.format(ts=TS, key='a')})""")
     load(con, "cancellation", f"""SELECT path, {TS} AS ts, c AS trip_id, 'all' AS feed FROM (SELECT path, unnest(json_transform(j->'c', '["VARCHAR"]')) AS c FROM j)
         UNION ALL SELECT path, {TS}, c, 'ld' FROM (SELECT path, unnest(json_transform(j->'cl', '["VARCHAR"]')) AS c FROM j)""")
 
@@ -155,13 +158,47 @@ def run(con, what, fn, *a):
     except duckdb.Error as e:
         errors.append(what); print(f"ERROR {what}: {str(e).splitlines()[0]}", file=sys.stderr)
 
+def layout(con):
+    """{table: [column, ...]} of the current database, without the checksum table and source.ingested_at."""
+    out = {}
+    for t, c in con.execute("SELECT table_name, column_name FROM duckdb_columns() WHERE database_name = current_database() AND column_name <> 'ingested_at' AND table_name IN "
+                            "(SELECT table_name FROM duckdb_tables() WHERE database_name = current_database() AND NOT internal AND table_name <> 'checksum') ORDER BY table_name, column_index").fetchall():
+        out.setdefault(t, []).append(c)
+    return out
+
+def digest(con, rows, cols):
+    return con.execute(f"SELECT count(*), coalesce(bit_xor(hash({', '.join(cols)})), 0) FROM {rows}").fetchone()
+
 def checksums(con):
     """{table: (rows, hash)} over every table but checksum itself; source.ingested_at is left out."""
-    out = {}
-    for (t,) in con.execute("SELECT table_name FROM duckdb_tables() WHERE database_name = current_database() AND NOT internal AND table_name <> 'checksum' ORDER BY 1").fetchall():
-        cols = ", ".join(c for (c,) in con.execute("SELECT column_name FROM duckdb_columns() WHERE database_name = current_database() AND table_name = ? AND column_name <> 'ingested_at'", [t]).fetchall())
-        out[t] = con.execute(f"SELECT count(*), coalesce(bit_xor(hash({cols})), 0) FROM {t}").fetchone()
-    return out
+    return {t: digest(con, t, cols) for t, cols in layout(con).items()}
+
+def as_published(table, added):
+    """Rows of a rebuilt table without the mentions of the (table, column) pairs in `added`, which the published partition lacks."""
+    known = "FROM duckdb_columns() WHERE database_name = 'pub'"
+    if table == "meta_table": return f"(FROM meta_table WHERE table_name IN (SELECT table_name {known}))"
+    if table == "meta_column": return f"(FROM meta_column WHERE (table_name, column_name) IN (SELECT (table_name, column_name) {known}))"
+    if table != "rejected": return table
+    raw = "raw"
+    for t, c in added: raw = f"CASE WHEN table_name = '{t}' THEN replace({raw}, ',\"{c}\":null', '') ELSE {raw} END"
+    return f"(SELECT * REPLACE ({raw} AS raw) FROM rejected)"
+
+def verify(con, day, published):
+    """Compare the rebuilt day with its published partition over the columns that one has; a value it has no column for is a mismatch."""
+    con.execute(f"ATTACH '{published}' AS pub (READ_ONLY)")
+    stored = {t: (n, h) for t, n, h in con.execute("SELECT table_name, rows, hash FROM pub.checksum").fetchall()}
+    con.execute("USE pub"); recomputed, old = checksums(con), layout(con); con.execute("USE part")
+    new = layout(con)
+    added = [(t, c) for t, cols in new.items() for c in cols if c not in old.get(t, [])]
+    print(f"{time.strftime('%H:%M:%S')} [devlog] ingest.verify.layout day={day} added={len(added)}", file=sys.stderr)
+    for t, c in added:
+        n = con.execute(f"SELECT count({c}) FROM {t}").fetchone()[0]
+        if n: errors.append(f"verify {day} {t}.{c}"); print(f"MISMATCH {day} {t}.{c}: {n} values, no such column in the published partition", file=sys.stderr)
+    for t in new.keys() & old.keys():
+        mine = digest(con, as_published(t, added), [c for c in new[t] if c in old[t]])
+        if not mine == stored.get(t) == recomputed[t]:
+            errors.append(f"verify {day} {t}"); print(f"MISMATCH {day} {t}: rebuilt {mine} published {stored.get(t)} recomputed {recomputed[t]}", file=sys.stderr)
+    print(f"{day} verify: {len(new)} tables compared")
 
 def build(root, day, out, csv):
     con = duckdb.connect(); con.execute("SET TimeZone = 'UTC'")
@@ -195,14 +232,7 @@ def main():
         for tb, (n, _) in checksums(con).items(): print(f"{day} {tb:20} {n:>10}")
         for tb, why, n in con.execute("SELECT table_name, reason, count(*) FROM rejected GROUP BY ALL ORDER BY 3 DESC LIMIT 12").fetchall(): print(f"{day} rejected {tb}: {why} x{n}")
         if a.parquet: con.execute(f"EXPORT DATABASE '{a.parquet}/{day}' (FORMAT PARQUET, COMPRESSION ZSTD)")
-        if a.verify:
-            mine = checksums(con); con.execute(f"ATTACH '{a.verify}/{day}.duckdb' AS pub (READ_ONLY)")
-            stored = dict((t, (n, h)) for t, n, h in con.execute("SELECT table_name, rows, hash FROM pub.checksum").fetchall())
-            con.execute("USE pub"); recomputed = checksums(con); con.execute("USE part")
-            for tb in mine:
-                if not mine[tb] == stored.get(tb) == recomputed.get(tb):
-                    errors.append(f"verify {day} {tb}"); print(f"MISMATCH {day} {tb}: rebuilt {mine[tb]} published {stored.get(tb)} recomputed {recomputed.get(tb)}", file=sys.stderr)
-            print(f"{day} verify: {len(mine)} tables compared")
+        if a.verify: verify(con, day, f"{a.verify}/{day}.duckdb")
         con.close()
         print(f"{out}: {os.path.getsize(out) / 1e6:.1f} MB in {time.time() - t:.0f}s")
     sys.exit(1 if errors else 0)
