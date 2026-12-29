@@ -1,5 +1,6 @@
 """safety1-accidents, safety1b-victims, safety2-seed-timeline, safety3-health-urda."""
-import datetime as dt, json, math, sys
+import csv, datetime as dt, json, math, re, sys
+from collections import Counter
 from functools import cache
 from pathlib import Path
 import matplotlib.pyplot as plt, numpy as np
@@ -43,7 +44,7 @@ def safety1(D):
         NOTE, [y for y in (y0, y0 + 1, 2018, y1) if y in r])
 def safety1b(D):
     E = euro(D); y1 = E["yrs"][-1]; rk = E["rk"]; pk = max(rk, key=rk.get)
-    foot = NOTE + (f"\nThe {pk} peak is the Angrois derailment (Eurostat: {E['kil'][pk]} killed)." if pk == 2013 else f"\nThe {pk} peak: {E['kil'][pk]} killed.")
+    foot = NOTE + (f"\nThe {pk} peak is the year of the Angrois derailment (Eurostat: {E['kil'][pk]} killed in the whole year)." if pk == ANGROIS_YEAR else f"\nThe {pk} peak: {E['kil'][pk]} killed.")
     if y1 < 2026: foot += f" Series ends {y1}: Adamuz and Urda (2026) are not in it."
     return line_chart(E, [("killed", rk), ("seriously injured", E["ri"])],
         f"Rail deaths per million train-km: {rk[y1]:.2f} in {y1} ({E['kil'][y1]} killed, {E['inj'][y1]} seriously injured)", foot, sorted({pk, y1}))
@@ -84,27 +85,43 @@ def railroad2(D):
         ROADNOTE + "\nDenominator: rail passenger-km (rail_pa_total); road = cars and buses, derived as rail passenger-km x (car + bus share) / rail share (tran_hv_psmod, rounded to 0.1 point). Motorcycles, bicycles and walking are not in the denominator, though their deaths are in the road numerator (overstates road risk). "
         "Rail deaths include trespassers and level-crossing users, not only passengers (overstates rail risk). Indicative only.")
     return fig
+DRAWN_DEATHS, LABEL_DEATHS = 2, 10  # fewest deaths of a drawn and of a labelled accident
+ANGROIS_YEAR = 2013
+KNOWN_AS = {"ES-2566": "Angrois"}  # ERAIL id -> the name the other charts use
+TIMELINE_SIZE, TIMELINE_TOP, TIMELINE_MARGIN = (10, 5.5), 90, dt.timedelta(days=120)
+LABEL_LEFT_AFTER, LABEL_SIZE = 2020, 9.5
+URDA_MARK, OTHER_MARK = dict(lw=2.5, ms=10, weight="bold"), dict(lw=1.5, ms=6, weight="normal")
+def erail(D):
+    """The ERAIL investigations of Spain: name, date and deaths (None when the file has no usable value), open."""
+    with need(D, "static", "erail_es.csv").open(newline="", encoding="utf-8") as f: R = list(csv.DictReader(f))
+    name = lambda r: KNOWN_AS.get(r["ERAIL Occurrence"]) or re.sub(r"^Near | (station|halt)\b.*| \(.*", "", r["Location name"])
+    A = [dict(name=name(r), date=dt.date.fromisoformat(r["date"]) if r["date"] else None, open=r["Investigation Status"] == "Open",
+              deaths=int(r["Total fatalities"]) if r["Total fatalities"].isdigit() else None) for r in R]
+    print(f"{dt.datetime.now():%H:%M:%S} [devlog] safety.erail.read rows={len(A)} unusable={sum(None in a.values() for a in A)}", file=sys.stderr)
+    return A
 def safety2(D):
-    C = style.C; seed = json.loads(need(D, "static", "accidents_seed.json").read_text())["accidents"]
-    seed = [a for a in seed if a["deaths"] is not None]
-    short = lambda a: a["place"].split(" (")[0].replace("Angrois, Santiago de Compostela", "Angrois")
-    urda = max((a for a in seed if "Urda" in a["place"]), key=lambda a: a["deaths"], default=None)
-    if urda is None: raise ValueError("no Urda entry in the accident seed list")
-    above = sorted((a for a in seed if a["deaths"] > urda["deaths"]), key=lambda a: -a["deaths"])
+    C = style.C; every = erail(D); known = [a for a in every if None not in a.values()]
+    label = lambda a: f"{a['name']} {a['date'].year}"
+    urda = max((a for a in known if a["name"] == "Urda"), key=lambda a: a["deaths"], default=None)
+    if urda is None: raise ValueError("no Urda entry with a date and deaths in ERAIL")
+    above = sorted((a for a in known if a["deaths"] > urda["deaths"]), key=lambda a: -a["deaths"])
     rank = {0: "the deadliest", 1: "the second deadliest", 2: "the third deadliest"}.get(len(above), f"number {len(above) + 1} by deaths")
-    title = f"Urda {urda['date'][:4]} is {rank} rail accident in the seed list" + (", after " + ", ".join(f"{short(a)} {a['date'][:4]}" for a in above) if above else "")
-    fig, ax = plt.subplots(figsize=(10, 5.5)); dates = []
-    for a in seed:
-        d = dt.date.fromisoformat(a["date"]); dates.append(d); u = a is urda or "Urda" in a["place"]
-        col = C["series"][1] if u else C["series"][0]
-        ax.vlines(d, 0, a["deaths"], color=col, lw=2.5 if u else 1.5)
-        ax.plot(d, a["deaths"], "o", ms=10 if u else 6, color=col, mfc=col if a["deaths"] else "none")
-        if a["deaths"] >= 40 or a["deaths"] == 12:
-            ax.annotate(f"{short(a)} {d.year}: {a['deaths']}", (d, a["deaths"]), textcoords="offset points", xytext=(-8 if d.year > 2020 else 8, 4), ha="right" if d.year > 2020 else "left", fontsize=9.5, color=C["ink"], fontweight="bold" if u else "normal")
-    ax.set_ylim(0, 90); ax.set_ylabel("deaths (as listed)"); ax.set_xlim(dt.date(min(dates).year, 1, 1), max(dt.date(2027, 3, 1), max(dates) + dt.timedelta(days=120)))
-    frame(fig, title, f"Spain, {len(seed)} listed accidents since {min(dates).year} (Wikidata + Wikipedia seed, incomplete); hollow dots = 0 deaths",
-        f"Casualty figures are UNVERIFIED and differ between sources; Urda ({dt.date.fromisoformat(urda['date']):%-d %b %Y}) is plotted as {urda['deaths']} (seed value); press counts differ and were provisional (68 on 28 Oct per the regional government).\n"
-        "The list is biased to media-covered events and is not a census (Eurostat counts ~50-100 significant accidents per year)."); return fig
+    first, last = min(a["date"] for a in known), max(a["date"] for a in known); y0, y1 = first.year, last.year
+    title = f"Urda {urda['date'].year} is {rank} rail accident investigated in Spain since {y0}" + (", after " + ", ".join(map(label, above)) if above else "")
+    fig, ax = plt.subplots(figsize=TIMELINE_SIZE); drawn = [a for a in known if a["deaths"] >= DRAWN_DEATHS]
+    for a in drawn:
+        d, n, left = a["date"], a["deaths"], a["date"].year > LABEL_LEFT_AFTER
+        col, mark = (C["series"][1], URDA_MARK) if a is urda else (C["series"][0], OTHER_MARK)
+        ax.vlines(d, 0, n, color=col, lw=mark["lw"]); ax.plot(d, n, "o", ms=mark["ms"], color=col)
+        if n >= LABEL_DEATHS:
+            ax.annotate(f"{label(a)}: {n}", (d, n), textcoords="offset points", xytext=(-8, 4) if left else (0, 8), ha="right" if left else "center", fontsize=LABEL_SIZE, color=C["ink"], fontweight=mark["weight"])
+    ax.set_ylim(0, TIMELINE_TOP); ax.set_ylabel("deaths (ERAIL)"); ax.set_xlim(dt.date(y0, 1, 1), last + TIMELINE_MARGIN)
+    one, none, lost = sum(a["deaths"] == 1 for a in known), sum(a["deaths"] == 0 for a in known), len(every) - len(known)
+    year = Counter(a["date"].year for a in every if a["date"]); peak = max(year, key=year.get); pending = [label(a) for a in drawn if a["open"]]
+    frame(fig, title, f"The {len(drawn)} investigations with {DRAWN_DEATHS} or more deaths, of {len(every)} in ERAIL for Spain, {y0}-{y1}; left out: {one} with one death, {none} with none" + (f", {lost} without a date or a death count" if lost else ""),
+        f"Source: ERAIL, European Union Agency for Railways. It lists what was INVESTIGATED, not every accident, and that changed ({year[peak]} investigations for {peak}, {year[y1]} for {y1}): the chart does not show whether accidents rose or fell.\n"
+        "Deaths are those of the investigation file and include people hit while crossing the tracks and at level crossings."
+        + (f"\nStill under investigation, so provisional: {', '.join(pending)}. Other charts here use press figures for 2026, which can differ." if pending else "")); return fig
 @cache
 def health(D):
     """Hourly health index of the Urda cell on the event day, and the same cell's index on every normal day (baseline)."""

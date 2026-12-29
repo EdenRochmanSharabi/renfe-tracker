@@ -25,4 +25,5 @@ jobs:
       - run: python3 scripts/db/test_ingest.py
       - run: pip install -r scripts/charts/requirements.txt
       - run: python3 scripts/charts/test_cercanias_delay.py
+      - run: python3 scripts/charts/test_safety.py
       - run: for f in .github/workflows/*.yml; do ruby -ryaml -e "YAML.load_file(ARGV[0])" "$f"; done
