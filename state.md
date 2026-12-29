@@ -1,23 +1,22 @@
 # State
 
 ## Now
-All 8 recorder jobs run on their own, with new data since 2026-12-29: what gives the Cercanias delay Renfe no longer sends, service incidents every 5 minutes, regional alerts, DGT road incidents near the tracks, and the timetables archived daily. The database loads all of it and prune keeps a day with a key it does not know. ERAIL is in `static/erail_es.csv` of the `data` branch. In progress:
-- Cercanias charts and summary with the delay computed from the timetable.
+All 8 recorder jobs run on their own, with new data since 2026-12-29: what gives the Cercanias delay Renfe no longer sends, service incidents every 5 minutes, regional alerts, DGT road incidents near the tracks, and the timetables archived daily. The database loads all of it and prune keeps a day with a key it does not know. ERAIL is in `static/erail_es.csv` of the `data` branch and draws the accident timeline. The Cercanias charts use the delay computed from the timetable.
 
 ## Generated
 Last capture on the `data` branch:
 <!-- render:last_capture -->
-2026-12-29T16:26:54Z README: the fields recorded since 2026-12-29, DGT and ERAIL
+2026-12-29T16:33:09Z extra 2026-12-29 16-33
 <!-- /render:last_capture -->
 
 Last run of each workflow:
 <!-- render:workflows -->
 archive-timetables: success 2026-12-29T16:02:48Z
 backup-data: success 2026-12-27T10:58:10Z
-build-db: success 2026-12-29T16:25:56Z
-ci: success 2026-12-29T16:25:56Z
+build-db: success 2026-12-29T16:30:47Z
+ci: success 2026-12-29T16:31:27Z
 prune-data: success 2026-12-27T16:57:53Z
-update-charts: success 2026-12-29T15:43:52Z
+update-charts:  2026-12-29T16:31:27Z
 validate-data: failure 2026-12-29T15:19:26Z
 <!-- /render:workflows -->
 
@@ -39,6 +38,5 @@ dispatcher ok
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-1. Publish those charts and say on the /datos page that the delay is computed.
-2. Use ERAIL in the accident timeline instead of the unverified seed list.
-3. On 2026-12-31, check the validation and the partition of 2026-12-30, the first complete day.
+1. On 2026-12-31, check the validation and the partition of 2026-12-30, the first complete day.
+2. After a week, compare the computed Cercanias delay with the levels before the outage: it was lower on the first day, by the holidays or by the method.

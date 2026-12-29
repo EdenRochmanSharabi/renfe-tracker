@@ -66,7 +66,10 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `db/federate.py` | `attach`: queries several partitions as one database, joined by column name | `db/test_codd.py`, by hand |
 | `db/test_codd.py` | Codd's rules 0 to 12 over real partitions | `build-db.yml` |
 | `charts/build.py` | builds every chart of `eden.py`, `maps.py`, `safety.py` with `style.py` | `update-charts.yml` |
-| `charts/common.py` | loading shared by the charts (`gps`, `cercanias`, `mad`, `need`) | the chart modules, `summary.py` |
+| `charts/common.py` | loading shared by the charts (`gps`, `cercanias`, `mad`, `need`, `span`) | the chart modules, `summary.py` |
+| `charts/cercanias_delay.py` | `Delays`: the delay of a Cercanias row, published or computed from the archived timetable | `common.py`, `health_index.py`, `update-charts.yml` |
+| `charts/safety.py` | accident charts; `erail(D)` reads `static/erail_es.csv` | `charts/build.py` |
+| `charts/test_cercanias_delay.py`, `charts/test_safety.py` | checks of the two above | `ci.yml` |
 | `charts/summary.py` | `summary.json` for `datos.html` | `update-charts.yml` |
 | `charts/readme.py` | rewrites the Gallery section of `README.md` | `update-charts.yml` |
 
