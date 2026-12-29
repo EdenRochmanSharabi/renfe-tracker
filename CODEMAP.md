@@ -59,7 +59,8 @@ Pages: `index.html` (map), `dashboard.html` (visits, needs the token), `datos.ht
 | `test-web.mjs` | check of the historical charts, `data/narrative.json` and the station names of the map | `ci.yml` |
 | `report-issue.sh` | comments on the open issue with the same title, or creates it | every scheduled workflow |
 | `db/schema.sql` | tables, constraints, views and catalogue of a daily partition | `db/ingest.py` |
-| `db/ingest.py` | `build`: one DuckDB partition per UTC day; `checksums`; `verify` against the published one, over the columns it has | `build-db.yml`, `prune-data.yml` |
+| `db/ingest.py` | `build`: one DuckDB partition per UTC day; `checksums`; `verify` against the published one, over the columns it has; `check_keys` reports raw keys that `keys.json` does not list | `build-db.yml`, `prune-data.yml` |
+| `db/keys.json` | the keys and row fields of each raw source that `ingest.py` loads; a new recorder field is added here too | `db/ingest.py` |
 | `db/test_ingest.py` | check of `ingest.py` exit codes and of `report-issue.sh` | `ci.yml` |
 | `db/archive-timetable.sh` | keeps a version of a Renfe timetable in the release `timetables`, once per content | `archive-timetables.yml` |
 | `db/federate.py` | `attach`: queries several partitions as one database, joined by column name | `db/test_codd.py`, by hand |

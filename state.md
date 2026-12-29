@@ -1,22 +1,21 @@
 # State
 
 ## Now
-Recording works, with new data since 2026-12-29: what gives the Cercanias delay Renfe no longer sends, service incidents every 5 minutes, regional alerts, DGT road incidents near the tracks, and the timetables archived daily. In progress:
-- the database tables for the incidents, and a guard so that prune never deletes a key the database does not know;
+All 8 recorder jobs run on their own, with new data since 2026-12-29: what gives the Cercanias delay Renfe no longer sends, service incidents every 5 minutes, regional alerts, DGT road incidents near the tracks, and the timetables archived daily. The database loads all of it and prune keeps a day with a key it does not know. ERAIL is in `static/erail_es.csv` of the `data` branch. In progress:
 - Cercanias charts and summary with the delay computed from the timetable.
 
 ## Generated
 Last capture on the `data` branch:
 <!-- render:last_capture -->
-2026-12-29T16:19:09Z extra 2026-12-29 16-19
+2026-12-29T16:26:54Z README: the fields recorded since 2026-12-29, DGT and ERAIL
 <!-- /render:last_capture -->
 
 Last run of each workflow:
 <!-- render:workflows -->
 archive-timetables: success 2026-12-29T16:02:48Z
 backup-data: success 2026-12-27T10:58:10Z
-build-db: success 2026-12-29T16:04:01Z
-ci: success 2026-12-29T16:18:54Z
+build-db: success 2026-12-29T16:25:56Z
+ci: success 2026-12-29T16:25:56Z
 prune-data: success 2026-12-27T16:57:53Z
 update-charts: success 2026-12-29T15:43:52Z
 validate-data: failure 2026-12-29T15:19:26Z
@@ -40,5 +39,6 @@ dispatcher ok
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-1. The README of the `data` branch: the new keys and the DGT attribution.
-2. The ERAIL accidents of Spain (local copy in `data/erail/`) as reference data, citing ERA.
+1. Publish those charts and say on the /datos page that the delay is computed.
+2. Use ERAIL in the accident timeline instead of the unverified seed list.
+3. On 2026-12-31, check the validation and the partition of 2026-12-30, the first complete day.
