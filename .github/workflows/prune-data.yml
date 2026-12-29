@@ -28,9 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, path: main }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -r main/scripts/db/requirements.txt
       - name: Remove raw JSON older than KEEP days, only after the day is rebuilt from it and matches its published partition
@@ -55,8 +55,8 @@ jobs:
             for i in 1 2 3 4 5; do git -C data push -q origin HEAD:data && break; git -C data pull -q --rebase origin data; done
             echo "$D: removed"
           done
-      - name: Open an issue when a day did not match
+      - name: Report a day that did not match in its issue
         if: env.FAILED != ''
         run: |
-          gh issue create --repo "$REPO" --title "prune skipped ${FAILED} (mismatch with its partition)" \
-            --body "A day older than the retention window was rebuilt from the JSON and did not match its published partition, so its JSON was kept. Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+          echo "$FAILED is older than the retention window, but its rebuild did not match its published partition, so its JSON was kept." |
+            bash main/scripts/report-issue.sh "prune skipped a day (mismatch with its partition)"

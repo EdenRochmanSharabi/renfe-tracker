@@ -187,6 +187,8 @@ def main():
     a = ap.parse_args(); root = os.path.abspath(a.data_dir); os.makedirs(a.out_dir, exist_ok=True)
     csv = f"{root}/static/renfe_estaciones.csv"; csv = csv if os.path.exists(csv) else None
     days = sorted({n[:10] for k in PER_CAPTURE + DAILY if os.path.isdir(f"{root}/{k}") for n in os.listdir(f"{root}/{k}") if DAY.match(n)})
+    print(f"{time.strftime('%H:%M:%S')} [devlog] ingest.main.days n={len(days)} root={root}", file=sys.stderr)
+    if not days: sys.exit(f"no recorded day to build in {root}")
     for day in days[-a.days:] if a.days else days:
         t = time.time(); out = f"{a.out_dir}/{day}.duckdb"
         con = build(root, day, out, csv)

@@ -8,10 +8,15 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
       - run: for f in api/*.js lib/*.js; do node --check "$f"; done
       - run: python3 -m py_compile scripts/*.py scripts/charts/*.py scripts/db/*.py
       - run: node scripts/test-dispatcher.mjs
+      - run: node scripts/test-recorders.mjs
+      - run: pip install -r scripts/db/requirements.txt
+      - run: python3 scripts/db/test_ingest.py
       - run: for f in .github/workflows/*.yml; do ruby -ryaml -e "YAML.load_file(ARGV[0])" "$f"; done

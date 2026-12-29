@@ -24,20 +24,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, path: main }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -r main/scripts/db/requirements.txt
       - name: Sparse checkout of one day of the data branch (no history)
+        env: { INPUT_DAY: "${{ github.event.inputs.day }}" }
         run: |
-          DAY="${{ github.event.inputs.day }}"; DAY="${DAY:-$(date -u -d yesterday +%F)}"; echo "DAY=$DAY" >> "$GITHUB_ENV"
+          DAY=$(date -u -d "${INPUT_DAY:-yesterday}" +%F); echo "DAY=$DAY" >> "$GITHUB_ENV"
           git clone -q --depth 1 --branch data --filter=blob:none --sparse "https://github.com/$REPO.git" data
           P=(/static/renfe_estaciones.csv "/gps/$DAY.json" "/gps-night/$DAY.json" "/stats/$DAY.json")
           for k in extra cercanias regional env schedule weather alerts; do P+=("/$k/$DAY/"); done
           git -C data sparse-checkout set --no-cone "${P[@]}"
           du -sh data --exclude=.git
+      - name: Look for raw data of the day (a day that was not recorded has no partition)
+        id: raw
+        run: |
+          if compgen -G "data/*/$DAY*" > /dev/null; then echo "recorded=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "::warning::$DAY was not recorded, no partition built"
+          echo "$DAY was not recorded, no partition built" >> "$GITHUB_STEP_SUMMARY"
       - name: Build the partition, fetch the two previous ones, check Codd's rules over the three
+        if: steps.raw.outputs.recorded == 'true'
         run: |
           mkdir -p db && python3 main/scripts/db/ingest.py data db
           for i in 1 2; do
@@ -46,25 +54,24 @@ jobs:
           done
           python3 main/scripts/db/test_codd.py db/*.duckdb
       - name: Publish the partition as an asset of the db-YYYY-MM release
+        if: steps.raw.outputs.recorded == 'true'
         run: |
           REL="db-${DAY:0:7}"
           zstd -19 --long=27 -T0 -q "db/$DAY.duckdb" -o "db/$DAY.duckdb.zst"
           gh release view "$REL" --repo "$REPO" >/dev/null 2>&1 || gh release create "$REL" --repo "$REPO" --title "$REL" \
             --notes "One DuckDB partition per UTC day (zstd). Decompress with zstd -d, query with scripts/db/federate.py. See scripts/db/README.md."
           gh release upload "$REL" "db/$DAY.duckdb.zst" --repo "$REPO" --clobber
-      - name: Open an issue when the build fails
+      - name: Report the failed build in its issue
         if: failure()
-        run: |
-          gh issue create --repo "$REPO" --title "database build failed $(date -u +%F)" \
-            --body "The daily partition build failed. Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+        run: echo "The partition build of ${DAY:-an unknown day} failed." | bash main/scripts/report-issue.sh "database build failed"
   verify:
     if: github.event.schedule == '15 9 * * 0' || github.event.inputs.verify != ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, path: main }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install -r main/scripts/db/requirements.txt
       - name: Download random published days, rebuild them from the JSON and compare every table's checksum
@@ -81,8 +88,8 @@ jobs:
             for k in extra cercanias regional env schedule weather alerts; do P+=("/$k/$D/"); done; done
           git -C data sparse-checkout set --no-cone "${P[@]}"
           python3 main/scripts/db/ingest.py data rebuilt --verify pub
-      - name: Open an issue when a published partition differs from its rebuild
+      - name: Report a published partition that differs from its rebuild in its issue
         if: failure()
         run: |
-          gh issue create --repo "$REPO" --title "database verification failed $(date -u +%F)" \
-            --body "A published partition does not match a rebuild from the data branch (or the rebuild failed). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+          echo "A published partition does not match a rebuild from the data branch (or the rebuild failed)." |
+            bash main/scripts/report-issue.sh "database verification failed"
