@@ -1,6 +1,6 @@
 """Check one complete UTC day of the data branch.
 usage: validate_data.py DATA_CHECKOUT YYYY-MM-DD   (exit 1 and print problems if anything is off)"""
-import json, os, sys
+import json, os, sys, time
 
 # dir -> (first day recorded, expected captures per day, minimum accepted, required keys (any of), max gap minutes)
 PER_CAPTURE = {
@@ -15,6 +15,19 @@ NIGHT = 300  # minutes: no trains run roughly 00:00-05:00 UTC, so recorders save
 TAIL = 70  # minutes: service also ends before 24:00 UTC (last Cercanias capture 22:58), so the end of the day is no gap either
 SCALE = 1 - (NIGHT + TAIL) / DAY
 DAILY = {"gps": ["p"], "stats": ["snapshots"]}  # gps-night is optional (only when few trains run)
+MIN_FILLED = 0.9
+MIN_NONZERO_DELAY = 0.7
+# dir -> (rows key, {position: (field, values that mean empty, minimum share)})
+FILLED = {
+    "cercanias": ("v", {
+        8: ("expected arrival", (None,), MIN_FILLED),
+    }),
+    "extra": ("tr", {
+        3: ("delay", (None, 0), MIN_NONZERO_DELAY),
+        4: ("previous station", (None, ""), MIN_FILLED),
+        5: ("next station", (None, ""), MIN_FILLED),
+    }),
+}
 
 def load(path, keys, problems):
     try:
@@ -28,6 +41,20 @@ def load(path, keys, problems):
         problems.append(f"{path}: none of the keys {keys}")
     return j
 
+def unfilled(d, day, captures):
+    """Fields of FILLED empty in too many rows (rows too short to have the field do not count). The shares sit under the
+    lowest of the days up to 2026-12-18: 0.967 of Cercanias rows with a trip update, 0.854 with a nonzero delay, 1 with stations."""
+    if d not in FILLED: return []
+    key, fields = FILLED[d]
+    rows = [r for j in captures if j for r in j.get(key) or []]
+    print(f"{time.strftime('%H:%M:%S')} [devlog] validate_data.unfilled.rows dir={d} n={len(rows)}", file=sys.stderr)
+    problems = []
+    for i, (field, empty, share) in fields.items():
+        values = [r[i] for r in rows if len(r) > i]
+        filled = sum(v not in empty for v in values)
+        if filled < share * len(values): problems.append(f"{d}/{day}: {field} filled in {filled} of {len(values)} rows (minimum {share:.0%})")
+    return problems
+
 def check(root, day):
     problems = []
     for d, (start, expect, minimum, keys, gap) in PER_CAPTURE.items():
@@ -40,7 +67,7 @@ def check(root, day):
         if mins: mins = [0, *mins, DAY]  # the day edges count too: a first capture well after 05:00 is a gap
         worst = max((b - a - max(0, min(b, NIGHT) - a) - max(0, b - max(a, DAY - TAIL)) for a, b in zip(mins, mins[1:])), default=0)
         if worst > gap: problems.append(f"{d}/{day}: gap of {worst} min (limit {gap})")
-        for n in names: load(f"{p}/{n}", keys, problems)
+        problems += unfilled(d, day, [load(f"{p}/{n}", keys, problems) for n in names])
     for d, (keys, expect) in HOURLY.items():
         p = f"{root}/{d}/{day}"
         names = [n for n in os.listdir(p) if len(n) == 7] if os.path.isdir(p) else []  # HH.json
