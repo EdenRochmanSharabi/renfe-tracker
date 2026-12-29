@@ -3,13 +3,17 @@ import datetime as dt, json
 from functools import cache
 from zoneinfo import ZoneInfo
 import numpy as np
+from cercanias_delay import Delays
 MAD, UTC = ZoneInfo("Europe/Madrid"), ZoneInfo("UTC")
+COORD_SCALE = 1e5  # the captures store degrees times this
 BOX = (35.8, 43.9, -9.6, 3.6)  # lat min, lat max, lon min, lon max: the Iberian map frame
 def mad(day, hm):  # UTC "YYYY-MM-DD" + "HH-MM" -> Europe/Madrid datetime
     h, m = hm.split("-")
     return dt.datetime.fromisoformat(day).replace(hour=int(h), minute=int(m), tzinfo=UTC).astimezone(MAD)
-def span(days):  # sorted ISO days -> "A to B" or "A"
-    return days[0] if days[0] == days[-1] else f"{days[0]} to {days[-1]}"
+def span(days):  # sorted ISO days -> "A to B", "A" or "A to B (N of M days have data)"
+    total = (dt.date.fromisoformat(days[-1]) - dt.date.fromisoformat(days[0])).days + 1
+    if total == 1: return days[0]
+    return f"{days[0]} to {days[-1]}" + (f" ({len(days)} of {total} days have data)" if len(days) < total else "")
 def need(D, *parts):
     p = D.joinpath(*parts)
     if not p.exists(): raise FileNotFoundError(f"missing {p}")
@@ -33,15 +37,16 @@ def gps(D):
     return out
 @cache
 def cercanias(D):
-    """All Cercanias captures with a delay. Arrays: cap (capture index), lat, lon, delay (seconds); plus days and ncap."""
+    """The Cercanias rows with a delay (Delays, timetables in D/timetables). Arrays: cap (capture index), lat, lon, delay (seconds);
+    plus source, and days and ncap of the captures with a delay."""
     files = sorted((D / "cercanias").glob("*/*.json"))
     if not files: raise FileNotFoundError(f"no captures in {D}/cercanias")
-    cap, lat, lon, dl = [], [], [], []
+    cap, lat, lon, delays = [], [], [], Delays(D / "timetables")
     for i, f in enumerate(files):
-        for v in json.loads(f.read_text())["v"]:
-            # the feed wraps the delay mod 86400 around midnight (+88980 then -83820 for the same train): undo it
-            if v[6] is not None: cap.append(i); lat.append(v[2] / 1e5); lon.append(v[3] / 1e5); dl.append((v[6] + 43200) % 86400 - 43200)
-    return dict(cap=np.array(cap), lat=np.array(lat), lon=np.array(lon), delay=np.array(dl, float), ncap=len(files), days=sorted({f.parent.name for f in files}))
+        for v in json.loads(f.read_text())["v"]: cap.append(i); lat.append(v[2]); lon.append(v[3]); delays.add(f.parent.name, v)
+    delay = np.array(delays.seconds(), float); known = ~np.isnan(delay); caps = np.array(cap)[known]; used = np.unique(caps)
+    return dict(cap=caps, lat=np.array(lat)[known] / COORD_SCALE, lon=np.array(lon)[known] / COORD_SCALE, delay=delay[known],
+                source=delays.source, ncap=len(used), days=sorted({files[i].parent.name for i in used}))
 # Cercanias nuclei as lat/lon boxes (lat0, lat1, lon0, lon1); a position outside all of them is left out of the nucleus charts
 NUCLEI = {"Madrid": (40.0, 41.0, -4.6, -3.0), "Rodalies Catalunya": (40.9, 42.6, .4, 3.4),
           "Asturias": (43.0, 43.7, -6.5, -5.0), "Cantabria": (43.0, 43.6, -4.6, -3.3)}

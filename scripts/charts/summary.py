@@ -46,7 +46,7 @@ def long_distance(D):
                                    trains_peak=max(v["total"] for v in S.values()), pct_delayed_by_hour=[round(100 * d / t, 1) if t else None for t, d in h])
     return out
 def cercanias_by_day(D):
-    """Per day and nucleus: mean delay and share of positions 5+ min late (delay unwrapped at midnight by common.cercanias)."""
+    """Per day and nucleus: mean delay and share of positions 5+ min late (published or computed, see cercanias_source)."""
     Z = cercanias(D); cday = np.array([f.parent.name for f in sorted((D / "cercanias").glob("*/*.json"))])[Z["cap"]]  # same file order as the loader
     M = nucleus_masks(Z["lat"], Z["lon"]); out = {}
     for day in Z["days"]:
@@ -63,6 +63,7 @@ def gallery(texts):
 def main(D, out, texts=None):
     D = Path(D).resolve(); J = {"generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "days": None}
     parts = {"captures": lambda: captures(D), "long_distance_by_day": lambda: long_distance(D), "cercanias_by_day": lambda: cercanias_by_day(D),
+             "cercanias_source": lambda: cercanias(D)["source"],
              "rail_vs_road_2026": lambda: json.loads(need(D, "static", "spain_deaths_2026.json").read_text()), "gallery": lambda: gallery(texts)}
     for k, fn in parts.items():
         try: J[k] = fn()

@@ -250,7 +250,7 @@
     lineChart("chart-cer-late", days.map(dm), series("pct_late_5min"), " %", 100);
     var n = days.reduce(function (a, d) { return a + NUCLEI.reduce(function (b, k) { return b + (Z[d][k] ? Z[d][k].n : 0); }, 0); }, 0);
     $("cer-note").textContent = "Fuente: cercanias/ (GTFS-RT de Renfe, CC BY 4.0), capturas cada 5 min; " + fmt(n) + " posiciones con retraso conocido en " + days.length + " días, del " + days[0] + " al " + days[days.length - 1] +
-      ". Núcleos por caja de coordenadas; el retraso del feed se desenrolla a medianoche.";
+      ". Sin datos del 19 al 28 de diciembre de 2026. Desde el 29, Renfe no publica el retraso: se calcula como la llegada prevista a la siguiente parada menos la del horario oficial. Núcleos por caja de coordenadas.";
   }
 
   function renderRailRoad(J) {

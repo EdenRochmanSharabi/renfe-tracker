@@ -23,4 +23,6 @@ jobs:
       - run: node scripts/test-api.mjs
       - run: pip install -r scripts/db/requirements.txt
       - run: python3 scripts/db/test_ingest.py
+      - run: pip install -r scripts/charts/requirements.txt
+      - run: python3 scripts/charts/test_cercanias_delay.py
       - run: for f in .github/workflows/*.yml; do ruby -ryaml -e "YAML.load_file(ARGV[0])" "$f"; done

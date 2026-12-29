@@ -69,7 +69,7 @@ def map2(D):
     late = dl >= 300; M = nucleus_masks(lat, lon)
     top = sorted(M, key=lambda n: -(M[n] & late).sum())[:2]; nm = {"Rodalies Catalunya": "Barcelona"}
     fig, ax = base(f"Cercanias: {late.mean():.0%} of positions are 5+ min late, led by {nm.get(top[0], top[0])} and {nm.get(top[1], top[1])}",
-                   f"{len(dl):,} vehicle positions from {Z['ncap']} captures, {span(Z['days'])}, coloured by delay (min). Grey: OSM rail network")
+                   f"{len(dl):,} vehicle positions from {Z['ncap']} captures, {span(Z['days'])}, coloured by delay (min). Source: {Z['source']}. Grey: OSM rail network")
     faint(D, ax, .5, .35); d = np.clip(dl / 60, 0, 15); o = np.argsort(d)
     sc = ax.scatter(X(lon[o]), lat[o], c=d[o], s=1.6, cmap=LinearSegmentedColormap.from_list("d", [C["muted"], C["series"][0]]), vmin=0, vmax=15, lw=0)
     ax.set_xlim(X(BOX[2]), X(BOX[3])); ax.set_ylim(BOX[0], BOX[1]); cbar(fig, ax, sc, "delay, minutes (capped at 15)"); return fig

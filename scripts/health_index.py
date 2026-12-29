@@ -7,14 +7,18 @@ a day with the mean of four robust z-scores (higher = worse than usual):
   stops   larger share of captures with a train standing still
   vmax    median speed / maximum speed of the track (OSM high-speed ways, RINF as unambiguous fallback) is lower
 Cercanias (cercanias/ captures, delay in seconds) is a separate network with its own baseline.
-Needs `git fetch origin data`. Usage: python3 scripts/health_index.py [YYYY-MM-DD ...]   (days to score)
+Needs `git fetch origin data` and `gh release download timetables -p 'cercanias-*' -D scripts/.cache/timetables`. Usage: python3 scripts/health_index.py [YYYY-MM-DD ...]   (days to score)
 """
 import json, math, subprocess, sys, time
 from collections import defaultdict
+from pathlib import Path
 import numpy as np
+from charts.cercanias_delay import Delays
 
 REPO = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+TIMETABLES = Path(__file__).resolve().parent / ".cache" / "timetables"
 git = lambda *a: subprocess.run(["git", "-C", REPO, *a], capture_output=True, text=True).stdout
+COORD_SCALE = 1e5
 CELL = 0.25
 MIN_N = 5        # samples needed to score a (cell, hour, day)
 MIN_DAYS = 8     # baseline days needed for a (cell, hour)
@@ -43,16 +47,18 @@ def load():
     return days
 
 def load_cercanias():
-    days = {}
+    days, places, delays = {}, [], Delays(TIMETABLES)
     for f in git("ls-tree", "-r", "--name-only", "origin/data", "cercanias/").split():  # ponytail: 1 git call per capture, use cat-file --batch when weeks accumulate
         try:
             j = json.loads(git("show", "origin/data:" + f))
         except Exception:
             continue
         for v in j.get("v", []):
-            if v[6] is None: continue  # no trip update: samples() subtracts delays, so None would crash
-            # the feed wraps the delay mod 86400 around midnight (+88980 then -83820 for the same train): undo it
-            days.setdefault(f.split("/")[-2], {}).setdefault(f.split("/")[-1][:5], {})["C:" + v[0]] = (v[2] / 1e5, v[3] / 1e5, ((v[6] + 43200) % 86400 - 43200) / 60)
+            day, capture = f.split("/")[-2:]
+            places.append((day, capture[:5], v[0], v[2], v[3])); delays.add(day, v)
+    for (day, hm, vehicle, lat, lon), delay in zip(places, delays.seconds()):
+        if delay is None: continue  # samples() subtracts delays, so None would crash
+        days.setdefault(day, {}).setdefault(hm, {})["C:" + vehicle] = (lat / COORD_SCALE, lon / COORD_SCALE, delay / 60)
     return days
 
 GRID = 0.005     # ~500 m, bigger than SNAP_M so the 3x3 neighbourhood is enough

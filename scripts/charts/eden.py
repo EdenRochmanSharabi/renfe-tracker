@@ -43,6 +43,6 @@ def cercanias_by_nucleus(D):
     for i, v in enumerate(m): ax.text(v + .05, i, f"{v:.1f} min", va="center", color=C["ink"])
     ax.set_xlabel("Mean delay (minutes)"); ax.grid(axis="y", visible=False)
     head(ax, f"{ns[0]} Cercanias trains ran {m[0]:.1f} min late on average, the most of {len(ns)} nuclei",
-         f"Mean delay of observed vehicles, 5-min captures, {Z['ncap']} captures, {span(Z['days'])}. Source: Renfe GTFS-RT")
+         f"Mean delay of observed vehicles, 5-min captures, {Z['ncap']} captures, {span(Z['days'])}. Source: {Z['source']}")
     return fig
 CHARTS = [("daily-rhythm", daily_rhythm, 320), ("delay-by-hour", delay_by_hour, 320), ("cercanias-by-nucleus", cercanias_by_nucleus, 320)]
