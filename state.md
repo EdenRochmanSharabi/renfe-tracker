@@ -6,7 +6,7 @@ All 8 recorder jobs run on their own, with new data since 2026-12-29: what gives
 ## Generated
 Last capture on the `data` branch:
 <!-- render:last_capture -->
-2026-12-29T16:33:09Z extra 2026-12-29 16-33
+2026-12-29T17:09:08Z extra 2026-12-29 17-09
 <!-- /render:last_capture -->
 
 Last run of each workflow:
@@ -14,9 +14,9 @@ Last run of each workflow:
 archive-timetables: success 2026-12-29T16:02:48Z
 backup-data: success 2026-12-27T10:58:10Z
 build-db: success 2026-12-29T16:30:47Z
-ci: success 2026-12-29T16:31:27Z
+ci: success 2026-12-29T16:33:27Z
 prune-data: success 2026-12-27T16:57:53Z
-update-charts:  2026-12-29T16:31:27Z
+update-charts: success 2026-12-29T16:33:29Z
 validate-data: failure 2026-12-29T15:19:26Z
 <!-- /render:workflows -->
 
@@ -31,12 +31,12 @@ dispatcher ok
 - Decide whether to register at the National Access Point for the Ouigo timetable.
 
 ## Open
-- The text "La paradoja del AVE" on the home page has not been checked against any source.
 - One to three hourly `weather` or `alerts` files are missing on some days (2026-11-25, 2026-12-01); the reason is only in the reply cron-job.org receives.
 - Gaps of 133 and 158 min in `cercanias` on 2026-11-10 and 2026-11-16, not explained.
 - `validate-data` will fail for 2026-12-29, a partial day. The first complete day can be 2026-12-30.
 - `build-db` always builds yesterday: a start delayed past midnight UTC skips a day.
 
 ## Next
-1. On 2026-12-31, check the validation and the partition of 2026-12-30, the first complete day.
-2. After a week, compare the computed Cercanias delay with the levels before the outage: it was lower on the first day, by the holidays or by the method.
+1. The owner wants a wider platform of Spanish public data with rail as one section: a study of the sources of the State and of the regions is under way; then choose the first new section, the name and where its data lives.
+2. On 2026-12-31, check the validation and the partition of 2026-12-30, the first complete day.
+3. After a week, compare the computed Cercanias delay with the levels before the outage.

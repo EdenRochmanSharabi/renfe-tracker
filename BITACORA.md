@@ -26,3 +26,5 @@ Dated history: milestones, incidents, decisions. Append, never rewrite.
 - **Database.** The partitions load the incidents, and `keys.json` guards against raw keys nobody reads. A verification of random published days with the new code passed on GitHub.
 - **ERAIL.** The 358 investigations of Spain (2006 to 2026) are published in `static/`, citing the European Union Agency for Railways.
 - **Charts.** Cercanias delays are computed since 2026-12-29 (99.9% of the rows with an expected arrival). The accident timeline draws ERAIL instead of the unverified seed list.
+- **Decision.** The historical section of the home page is neutral reference data now ("El ferrocarril español en datos"): the opinion texts and "La paradoja del AVE" are gone.
+- **Decision.** The project will grow into a platform of Spanish public data, with rail as one section.
