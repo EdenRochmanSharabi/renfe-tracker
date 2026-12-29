@@ -192,14 +192,14 @@
   function renderRoutesTable(rows) {
     const tbody = $("#routes-table tbody");
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty">Aún no hay suficientes observaciones</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="empty">Aún no hay suficientes observaciones</td></tr>';
       return;
     }
     tbody.innerHTML = rows
       .map(
         (r) =>
           "<tr><td>" + r.label + "</td><td>" + r.avgDelay.toFixed(1) +
-          "</td><td>" + r.maxDelay + "</td><td>" + r.pctDelayed.toFixed(0) + "%</td></tr>"
+          "</td><td>" + r.pctDelayed.toFixed(0) + "%</td></tr>"
       )
       .join("");
   }

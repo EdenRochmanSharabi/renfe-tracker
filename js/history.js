@@ -45,7 +45,6 @@ RENFE.History = (function () {
               label: label,
               avgDelay: r.avgDelay,
               pctDelayed: r.pctDelayed,
-              maxDelay: 0,
               observations: r.n,
             };
           });

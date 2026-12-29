@@ -201,7 +201,6 @@ RENFE.Charts = (function () {
                 if (!r) return ctx.parsed.x + " min";
                 return [
                   "Retraso medio: " + r.avgDelay.toFixed(1) + " min",
-                  "Máximo: " + r.maxDelay + " min",
                   "Con retraso: " + r.pctDelayed.toFixed(0) + "% de " + r.observations + " obs.",
                 ];
               },
