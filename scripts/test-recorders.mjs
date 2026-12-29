@@ -1,5 +1,6 @@
-// Offline check of the regional, stats and context recorders (stubbed)
+// Offline check of every recorder but gps and schedule (stubbed)
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 process.env.CRON_SECRET = "test-secret";
 const { default: handler } = await import("../api/record.js");
@@ -26,7 +27,7 @@ globalThis.Date = class extends RealDate {
   static now() { return now; }
 };
 
-let requests = [], rawStatus = OK, trains = [], weatherFailures = 0, feeds = null, regionalAlerts = null;
+let requests = [], rawStatus = OK, trains = [], weatherFailures = 0, feeds = null, regionalAlerts = null, roads = "";
 globalThis.fetch = async (url, options = {}) => {
   requests.push({ url, ...options });
   if (options.method === "PUT") return Response.json({});
@@ -41,6 +42,7 @@ globalThis.fetch = async (url, options = {}) => {
     if (weatherFailures-- % 2) throw new TypeError("fetch failed");
     return Response.json({}, { status: FEED_DOWN });
   }
+  if (url.includes("nap.dgt.es")) return new Response(roads);
   if (regionalAlerts && /service-alerts|euskotren_alerts|alerts-gtfs/.test(url)) return new Response(regionalAlerts);
   return Response.json({ results: [] });
 };
@@ -185,6 +187,34 @@ trains = [{ ...train, p: "4" }, train];
 await call("extra");
 assert.deepEqual(written()[0].tr, [[...row, "4"], [...row, null]]);
 assert.equal(written()[0].np, null, "a feed without the unpositioned list is not a zero");
+
+const { segments } = JSON.parse(readFileSync(new URL("../data/rail-network.json", import.meta.url)));
+const edges = Object.values(segments).flatMap((line) => line.slice(1).map((b, i) => [line[i], b]));
+const length = ([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const [from, to] = edges.reduce((x, y) => (length(y) > length(x) ? y : x));
+const nearLon = (from[0] + to[0]) / 2, nearLat = (from[1] + to[1]) / 2;
+const SEA_LON = 2, SEA_LAT = 38, KM = 7.5, COORD_SCALE = 1e5;
+const START = "2026-12-29T10:00:00.000+01:00", UPDATED = "2026-12-29T10:05:00.000+01:00";
+const record = (id, lon, lat) => `<a:situationRecord xsi:type="a:VehicleObstruction" id="${id}" version="1">
+  <a:situationRecordVersionTime>${UPDATED}</a:situationRecordVersionTime><b:overallStartTime>${START}</b:overallStartTime>
+  <a:cause><a:causeType>vehicleObstruction</a:causeType><a:detailedCauseType><a:vehicleObstructionType>vehicleStuck</a:vehicleObstructionType></a:detailedCauseType></a:cause>
+  <c:infrastructureDescriptor>onLevelCrossing</c:infrastructureDescriptor><c:roadName>N-1</c:roadName>
+  <c:pointCoordinates><c:latitude>${lat}</c:latitude><c:longitude>${lon}</c:longitude></c:pointCoordinates><d:kilometerPoint>${KM}</d:kilometerPoint></a:situationRecord>`;
+const situation = (id, ...records) => `<a:situation id="${id}"><a:overallSeverity>high</a:overallSeverity>${records.join("")}</a:situation>`;
+const roadRow = (id, lon, lat) => ["near", id, UPDATED, START, null, "VehicleObstruction", "vehicleObstruction", "vehicleStuck", null, "N-1",
+  "onLevelCrossing", [[Math.round(lat * COORD_SCALE), Math.round(lon * COORD_SCALE), KM]]];
+const env = async (xml) => {
+  roads = xml;
+  const { code, body } = await call("env");
+  return { code, dgt: written()[0].dgt, aemet: written()[0].aemet, error: body.errors.find((e) => e.startsWith("dgt:")) };
+};
+const near = situation("near", record("1", nearLon, nearLat), record("2", SEA_LON, SEA_LAT));
+const far = situation("far", record("3", SEA_LON, SEA_LAT));
+const others = { code: OK, aemet: [] };
+assert.deepEqual(await env(`<z:payload>${far}${near}</z:payload>`),
+  { ...others, dgt: [roadRow("1", nearLon, nearLat), roadRow("2", SEA_LON, SEA_LAT)], error: undefined });
+assert.deepEqual(await env(`<z:payload>${far}</z:payload>`), { ...others, dgt: [], error: undefined });
+assert.deepEqual(await env(`<z:payload>${near}`), { ...others, dgt: undefined, error: "dgt: not a complete DATEX II file" });
 
 delete process.env.GH_TOKEN;
 const noToken = await call("stats");
