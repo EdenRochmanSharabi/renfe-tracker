@@ -8,47 +8,47 @@ Charts are generated from the `data` branch and follow the light and dark theme.
 
 ### Long-distance trains trace the high-speed corridors
 
-<sub>1,863,936 train positions, 5-minute samples, 2026-09-19 to 2026-12-30 (93 of 103 days have data). Source: Renfe GPS feed; lines: OSM high-speed</sub>
+<sub>1,892,192 train positions, 5-minute samples, 2026-09-19 to 2026-12-31 (94 of 104 days have data). Source: Renfe GPS feed; lines: OSM high-speed</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-dark.png?v=e27315c5">
-  <img alt="Long-distance trains trace the high-speed corridors" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-light.png?v=e27315c5" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-dark.png?v=1101f998">
+  <img alt="Long-distance trains trace the high-speed corridors" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map1-density-light.png?v=1101f998" width="100%">
 </picture>
 
 ### Weekdays peak at 163 trains in service at 18:00; weekends reach 148
 
-<sub>Mean trains in service per 5-min snapshot, Europe/Madrid hours. Source: Renfe live feed via renfe-tracker stats, 2026-09-20 to 2026-12-30 (92 of 102 days have data)</sub>
+<sub>Mean trains in service per 5-min snapshot, Europe/Madrid hours. Source: Renfe live feed via renfe-tracker stats, 2026-09-20 to 2026-12-31 (93 of 103 days have data)</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-dark.png?v=f5cd53c4">
-  <img alt="Weekdays peak at 163 trains in service at 18:00; weekends reach 148" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-light.png?v=f5cd53c4" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-dark.png?v=b9ee5fd7">
+  <img alt="Weekdays peak at 163 trains in service at 18:00; weekends reach 148" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/daily-rhythm-light.png?v=b9ee5fd7" width="100%">
 </picture>
 
 ### Typical delay is 5 min, but the slowest tenth runs 58+ min late at 23:00
 
-<sub>Delay of positioned trains, GPS samples every 5 min (n=1,856,765), 05:00-23:59 Europe/Madrid. Source: renfe-tracker gps, 2026-09-19 to 2026-12-30 (93 of 103 days have data)</sub>
+<sub>Delay of positioned trains, GPS samples every 5 min (n=1,885,001), 05:00-23:59 Europe/Madrid. Source: renfe-tracker gps, 2026-09-19 to 2026-12-31 (94 of 104 days have data)</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-dark.png?v=356ca401">
-  <img alt="Typical delay is 5 min, but the slowest tenth runs 58+ min late at 23:00" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-light.png?v=356ca401" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-dark.png?v=3d24190a">
+  <img alt="Typical delay is 5 min, but the slowest tenth runs 58+ min late at 23:00" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/delay-by-hour-light.png?v=3d24190a" width="100%">
 </picture>
 
-### Cercanias: 25% of positions are 5+ min late, led by Madrid and Barcelona
+### Cercanias: 25% of positions are 5+ min late, led by Barcelona and Madrid
 
-<sub>2,403,799 vehicle positions from 7733 captures, 2026-11-20 to 2026-12-30 (31 of 41 days have data), coloured by delay (min). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable. Grey: OSM rail network</sub>
+<sub>2,488,738 vehicle positions from 7991 captures, 2026-11-20 to 2026-12-31 (32 of 42 days have data), coloured by delay (min). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable. Grey: OSM rail network</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-dark.png?v=42a8776b">
-  <img alt="Cercanias: 25% of positions are 5+ min late, led by Madrid and Barcelona" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-light.png?v=42a8776b" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-dark.png?v=4ce8242f">
+  <img alt="Cercanias: 25% of positions are 5+ min late, led by Barcelona and Madrid" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map2-cercanias-light.png?v=4ce8242f" width="100%">
 </picture>
 
-### Madrid Cercanias trains ran 5.1 min late on average, the most of 4 nuclei
+### Madrid Cercanias trains ran 5.0 min late on average, the most of 4 nuclei
 
-<sub>Mean delay of observed vehicles, 5-min captures, 7733 captures, 2026-11-20 to 2026-12-30 (31 of 41 days have data). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable</sub>
+<sub>Mean delay of observed vehicles, 5-min captures, 7991 captures, 2026-11-20 to 2026-12-31 (32 of 42 days have data). Source: Renfe GTFS-RT; delays from 2026-12-29 are computed, not published by Renfe: expected arrival at the next stop minus the timetable</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-dark.png?v=2b790908">
-  <img alt="Madrid Cercanias trains ran 5.1 min late on average, the most of 4 nuclei" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-light.png?v=2b790908" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-dark.png?v=8c6667ed">
+  <img alt="Madrid Cercanias trains ran 5.0 min late on average, the most of 4 nuclei" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/cercanias-by-nucleus-light.png?v=8c6667ed" width="100%">
 </picture>
 
 ### 28 Oct 2026: long-distance traffic around Urda, 06:00 to 10:00 UTC
@@ -60,13 +60,13 @@ Charts are generated from the `data` branch and follow the light and dark theme.
   <img alt="28 Oct 2026: long-distance traffic around Urda, 06:00 to 10:00 UTC" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/map3-urda-light.png?v=9478253a" width="100%">
 </picture>
 
-### After the Urda collision the index in the cell reached 4.3, above the baseline p99 for that hour
+### After the Urda collision the index in the cell reached 4.2, above the baseline p99 for that hour
 
-<sub>Health index, cell 39.25-39.50N / 4.00-3.75W, hourly, UTC, 28 Oct 2026; baseline = 91 normal days (9-20 scored days per hour)</sub>
+<sub>Health index, cell 39.25-39.50N / 4.00-3.75W, hourly, UTC, 28 Oct 2026; baseline = 92 normal days (9-21 scored days per hour)</sub>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety3-health-urda-dark.png?v=e6a6460f">
-  <img alt="After the Urda collision the index in the cell reached 4.3, above the baseline p99 for that hour" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety3-health-urda-light.png?v=e6a6460f" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety3-health-urda-dark.png?v=0823c23b">
+  <img alt="After the Urda collision the index in the cell reached 4.2, above the baseline p99 for that hour" src="https://raw.githubusercontent.com/EdenRochmanSharabi/renfe-tracker/gallery/img/safety3-health-urda-light.png?v=0823c23b" width="100%">
 </picture>
 
 <sub>One labelled event, no validated predictive claim: the index is a descriptive anomaly score, not tested as a warning. No score for hour 07 (too few captures before 07:50); hours 8-11 are after the collision. Baseline lines are drawn straight across hours without baseline. Cell = the highest-scoring cell of the Urda zone; the exact collision coordinates are not in the dataset.</sub>
